@@ -43,7 +43,7 @@
       button{font:inherit;cursor:pointer;color:inherit}
       button,input,select,textarea{font:inherit}
       button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-      .wrap{max-width:1240px;margin:0 auto;padding:20px 18px 48px}
+      .wrap{max-width:1240px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 18px 48px}
 
       /* ---------- 页头 ---------- */
       .page-head{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
@@ -51,6 +51,16 @@
       .brand-text h1{font-size:21px;margin:0;font-weight:900;letter-spacing:.02em}
       .brand-text p{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
       @media (max-width:560px){.brand-mark{width:40px;height:40px;font-size:22px}.brand-text h1{font-size:18px}}
+      .head-spacer{flex:1}
+      .pig-badge{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+      .pig-badge svg{width:40px;height:40px;display:block}
+      .gh-link{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none}
+      .gh-link svg{width:22px;height:22px;display:block;fill:currentColor}
+      .gh-link:active{color:var(--accent);border-color:var(--accent)}
+      @media (max-width:560px){.pig-badge{width:40px;height:40px}.pig-badge svg{width:34px;height:34px}.gh-link{width:40px;height:40px}}
+      .page-foot{margin:26px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13px;line-height:1.6;text-align:center;flex-wrap:wrap}
+      .page-foot svg{width:20px;height:20px;display:block}
+      .page-foot a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 
       /* ---------- 编辑视图 ---------- */
       .lead{font-size:15px;line-height:1.75;color:var(--muted);margin:2px 0 18px;max-width:44em}
@@ -167,7 +177,7 @@
       body.playing #stage{display:flex}
       body.playing #editor{display:none}
       body.playing{overflow:hidden}
-      .stage-top{flex:0 0 auto;padding:14px 18px 0;max-width:1080px;width:100%;margin:0 auto}
+      .stage-top{flex:0 0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 0;max-width:1080px;width:100%;margin:0 auto}
       .progress{height:6px;border-radius:99px;background:var(--track);overflow:hidden}
       .progress>i{display:block;height:100%;background:var(--accent);border-radius:99px;width:0;transition:width .4s}
       .stage-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
@@ -340,6 +350,9 @@
           <h1>抄写轮播助手</h1>
           <p>整篇按原文段落轮播，低头抄写不用抬头找行</p>
         </div>
+        <span class="head-spacer" aria-hidden="true"></span>
+        <span class="pig-badge" title="猪正义" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="30" r="15" fill="#9c8b7a"/><path d="M10 25 C10 13 16 8 24 8 C32 8 38 13 38 25 L38 26 L10 26 Z" fill="#22304f"/><path d="M17 12 L17 22 M24 10 L24 22 M31 12 L31 22" stroke="#33456b" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="24" cy="6" r="4" fill="#f2e8d5"/><rect x="8" y="23" width="32" height="6" rx="3" fill="#1d2a45"/><ellipse cx="24" cy="35" rx="7" ry="5" fill="#d9a8a0"/><ellipse cx="21.3" cy="35" rx="1.2" ry="1.8" fill="#8a5f58"/><ellipse cx="26.7" cy="35" rx="1.2" ry="1.8" fill="#8a5f58"/><circle cx="17" cy="29.5" r="1.8" fill="#2b2320"/><circle cx="31" cy="29.5" r="1.8" fill="#2b2320"/><path d="M20 41.5 Q24 44 28 41.5" stroke="#6b5a4d" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></span>
+        <a class="gh-link" href="https://github.com/zhuz25423-maker/chaoxie-lunbo" target="_blank" rel="noopener" aria-label="GitHub 仓库"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
       </header>
       <p class="lead">把要抄的长文粘贴进来，轮播时<b>整篇文档按原文段落排版显示</b>，当前要抄的那句<b>红色加粗标记</b>，周围的上下文自动虚化，页面会自动滚动让当前句待在中间；每句停留的时间按字数自动算、可以调。打开<b>语音播报</b>后先读一遍再开始计时，低着头听着写就行。换到新段落时会明确提示<b>另起一行</b>。</p>
 
@@ -524,6 +537,10 @@
           </div>
         </form>
       </section>
+      <footer class="page-foot">
+        <span aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="30" r="15" fill="#9c8b7a"/><path d="M10 25 C10 13 16 8 24 8 C32 8 38 13 38 25 L38 26 L10 26 Z" fill="#22304f"/><path d="M17 12 L17 22 M24 10 L24 22 M31 12 L31 22" stroke="#33456b" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="24" cy="6" r="4" fill="#f2e8d5"/><rect x="8" y="23" width="32" height="6" rx="3" fill="#1d2a45"/><ellipse cx="24" cy="35" rx="7" ry="5" fill="#d9a8a0"/><ellipse cx="21.3" cy="35" rx="1.2" ry="1.8" fill="#8a5f58"/><ellipse cx="26.7" cy="35" rx="1.2" ry="1.8" fill="#8a5f58"/><circle cx="17" cy="29.5" r="1.8" fill="#2b2320"/><circle cx="31" cy="29.5" r="1.8" fill="#2b2320"/><path d="M20 41.5 Q24 44 28 41.5" stroke="#6b5a4d" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></span>
+        <span>猪正义出品 · 代码开源在 <a href="https://github.com/zhuz25423-maker/chaoxie-lunbo" target="_blank" rel="noopener">GitHub</a></span>
+      </footer>
     </div>
 
     <!-- ============ 轮播舞台 ============ -->
@@ -1121,8 +1138,6 @@
         // 万一有超长句，再按 800 字分块生成后拼回这一句。
         // 在线语音是 Fish Audio 真人声，三个音色在设置里选；
         // 朗读音色下拉框只管本机语音朗读（在线失败回退时用）。
-        // ---- 自行部署配置：把下面两个地址换成你自己的 Worker 地址 ----
-        // 留空 = 不用在线语音（只用本机语音朗读）和不用反馈功能，
         // 这样别人部署时不会用到作者的后端和额度。
         var TTS_BASE = "";       // 例如 "https://chaoxie-tts.<你的子域名>.workers.dev"
         var FEEDBACK_BASE = "";  // 例如 "https://chaoxie-feedback.<你的子域名>.workers.dev"
