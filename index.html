@@ -1,0 +1,3097 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6f5" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10151c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="抄写助手" />
+    <title>抄写轮播助手</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f4f6f5; --panel:#ffffff; --ink:#17212e; --muted:#68737f;
+        --line:#dde3e0; --accent:#c23b22; --accent-soft:#fbe9e4;
+        --navy:#1d3557; --navy-soft:#e6edf5; --good:#1e7a4f; --good-soft:#e2f2e8; --track:#e3e8e5;
+        --stage-bg:#fdfdfc; --shadow:0 10px 34px rgba(23,33,46,.08);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#10151c; --panel:#18202b; --ink:#edf1f5; --muted:#9aa7b5;
+          --line:#2a3542; --accent:#ff7a5c; --accent-soft:#3a241e;
+          --navy:#9db9dd; --navy-soft:#1d2c40; --good:#4cc38a; --good-soft:#17301f; --track:#2a3542;
+          --stage-bg:#141b24; --shadow:0 10px 34px rgba(0,0,0,.35);
+        }
+      }
+      *{box-sizing:border-box}
+      html,body{margin:0;padding:0}
+      body{
+        background:var(--bg); color:var(--ink);
+        font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+        padding-bottom:env(safe-area-inset-bottom,0px);
+        -webkit-tap-highlight-color:transparent;
+      }
+      button{font:inherit;cursor:pointer;color:inherit}
+      button,input,select,textarea{font:inherit}
+      button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+      .wrap{max-width:1240px;margin:0 auto;padding:20px 18px 48px}
+
+      /* ---------- 页头 ---------- */
+      .page-head{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+      .brand-mark{flex:0 0 auto;width:46px;height:46px;border-radius:13px;background:#b3271e;color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC","Songti SC",serif;font-size:26px;font-weight:900;line-height:1}
+      .brand-text h1{font-size:21px;margin:0;font-weight:900;letter-spacing:.02em}
+      .brand-text p{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+      @media (max-width:560px){.brand-mark{width:40px;height:40px;font-size:22px}.brand-text h1{font-size:18px}}
+
+      /* ---------- 编辑视图 ---------- */
+      .lead{font-size:15px;line-height:1.75;color:var(--muted);margin:2px 0 18px;max-width:44em}
+      .lead b{color:var(--ink)}
+      .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+      @media (max-width:1150px){.grid{grid-template-columns:1fr}}
+      /* 宽屏两栏时文本卡片贴住顶部：滚设置时「开始轮播」一直在视野里 */
+      @media (min-width:1151px){.grid>section:first-child{position:sticky;top:16px}}
+      .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+      .card h2{font-size:16px;margin:0 0 12px;font-weight:900;letter-spacing:.02em}
+      textarea{
+        width:100%;min-height:300px;resize:vertical;border:1px solid var(--line);border-radius:12px;
+        background:var(--bg);color:var(--ink);padding:14px;font-size:16px;line-height:1.85;outline:none;
+      }
+      textarea:focus{border-color:var(--accent)}
+      .import-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+      .import-bar .btn{min-height:44px;padding:9px 18px}
+      .import-note{font-size:12.5px;color:var(--muted);line-height:1.6;flex:1 1 200px}
+      .import-status{font-size:14px;font-weight:700;line-height:1.65;margin:0 0 12px;word-break:break-all}
+      .import-status.ok{color:var(--good)}
+      .import-status.err{color:var(--accent)}
+      .import-status.busy{color:var(--muted)}
+      .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+      .stats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+      .stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:92px}
+      .stat .n{font-size:20px;font-weight:900;line-height:1.2}
+      .stat .t{font-size:12px;color:var(--muted)}
+      .btn{
+        min-height:46px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);
+        background:var(--panel);font-weight:700;font-size:15px;
+      }
+      .btn:active{transform:scale(.98)}
+      .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-size:17px;padding:12px 30px}
+      @media (prefers-color-scheme: dark){.btn.primary{color:#1c0f0a}}
+      .btn.primary:disabled{opacity:.45;cursor:not-allowed}
+      .btn.ghost{border-color:transparent;background:transparent;color:var(--muted);font-weight:500}
+      .startbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+      .hint{font-size:13px;color:var(--muted);line-height:1.6}
+      .tts-status{font-size:14px;font-weight:700;line-height:1.65;margin:12px 0 0}
+      .tts-status.ok{color:var(--good)}
+      .tts-status.err{color:var(--accent)}
+      .tts-status.busy{color:var(--muted)}
+
+      .field{margin:0 0 18px}
+      .field:last-child{margin-bottom:2px}
+      .field>label,.field>.flabel{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700;margin-bottom:8px}
+      .field .val{color:var(--accent);font-weight:900;font-variant-numeric:tabular-nums}
+      .field .sub{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:6px}
+      input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0}
+      .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+      .seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:14px;color:var(--muted);padding:6px 4px}
+      .seg button.on{background:var(--navy);color:#fff}
+      @media (prefers-color-scheme: dark){.seg button.on{color:#10151c}}
+      .switchrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+      .switchrow.no-top{border-top:0}
+      /* 设置分组小标题：本身带分隔线，后面紧跟的开关行不再重复画线 */
+      .set-label{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--muted);margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+      .set-label + .switchrow{border-top:0}
+      .switchrow .lab{font-size:14.5px;font-weight:700}
+      .switchrow .desc{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.55}
+      .switch{position:relative;flex:0 0 auto;width:56px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--track);padding:0}
+      .switch::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .18s}
+      .switch[aria-checked="true"]{background:var(--good);border-color:var(--good)}
+      .switch[aria-checked="true"]::after{left:23px}
+      select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px}
+
+      .preview{margin-top:16px}
+      .plist{margin:0;padding:0;list-style:none;max-height:340px;overflow:auto}
+      .plist li{display:flex;gap:12px;align-items:flex-start;padding:10px 8px;border-top:1px solid var(--line);cursor:pointer;border-radius:8px}
+      .plist li:first-child{border-top:0}
+      .plist li:hover{background:var(--bg)}
+      .plist .no{flex:0 0 auto;min-width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+        display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;margin-top:1px}
+      .plist .tx{flex:1;line-height:1.7;font-size:15px}
+      .plist .du{flex:0 0 auto;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;padding-top:5px;text-align:right;line-height:1.55}
+      .plist .tx{min-width:0;word-break:break-word}
+      .plist li.para-head{cursor:default;padding:22px 8px 4px;border-top:0;align-items:baseline}
+      .plist li.para-head:first-child{padding-top:6px}
+      .plist li.para-head:hover{background:transparent}
+      .para-head-label{font-weight:900;color:var(--navy);font-size:15.5px}
+      .para-head-count{color:var(--muted);font-size:12.5px}
+      .para-tag{display:block;margin-top:3px;color:var(--accent);font-weight:700;font-size:12px;white-space:nowrap}
+      .empty{color:var(--muted);font-size:14px;line-height:1.8;padding:8px 2px}
+
+      .topline{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:-6px 0 16px}
+      .android-tip{font-size:13.5px;line-height:1.65;color:var(--navy);background:var(--accent-soft);
+        border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex:1 1 320px}
+      @media (prefers-color-scheme: dark){.android-tip{color:var(--ink)}}
+      .fb-link{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:9px 18px;
+        border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-weight:700;font-size:14.5px;text-decoration:none;background:var(--panel)}
+      .fb-link:active{transform:scale(.98)}
+
+      .feedback{margin-top:16px;scroll-margin-top:16px}
+      .feedback .fb-sub{color:var(--muted);font-size:14px;line-height:1.7;margin:-4px 0 16px}
+      .fb-grid{display:grid;grid-template-columns:1fr 2fr;gap:14px;align-items:start}
+      @media (max-width:700px){.fb-grid{grid-template-columns:1fr}}
+      .fb-field label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700;margin-bottom:8px}
+      .fb-field label .opt{color:var(--muted);font-weight:500;font-size:12.5px}
+      .fb-field label .count{color:var(--muted);font-weight:500;font-size:12.5px;font-variant-numeric:tabular-nums}
+      .fb-field input[type=text]{
+        width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;
+        background:var(--bg);color:var(--ink);padding:11px 14px;font-size:16px;outline:none;
+      }
+      .fb-field input[type=text]:focus{border-color:var(--accent)}
+      .fb-field textarea{min-height:118px;line-height:1.75}
+      .fb-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:16px}
+      .fb-status{font-size:14.5px;font-weight:700;line-height:1.6}
+      .fb-status.ok{color:var(--good)}
+      .fb-status.err{color:var(--accent)}
+      .btn:disabled{opacity:.55;cursor:not-allowed}
+
+      /* ---------- 轮播舞台 ---------- */
+      #stage{display:none;height:100vh;height:100dvh;flex-direction:column;background:var(--stage-bg)}
+      body.playing #stage{display:flex}
+      body.playing #editor{display:none}
+      body.playing{overflow:hidden}
+      .stage-top{flex:0 0 auto;padding:14px 18px 0;max-width:1080px;width:100%;margin:0 auto}
+      .progress{height:6px;border-radius:99px;background:var(--track);overflow:hidden}
+      .progress>i{display:block;height:100%;background:var(--accent);border-radius:99px;width:0;transition:width .4s}
+      .stage-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+      .stage-meta b{color:var(--ink)}
+      .phase{color:var(--accent);font-weight:900}
+      .stage-mid{flex:1;min-height:0;display:flex;flex-direction:column;max-width:980px;width:100%;margin:0 auto;padding:10px 22px 4px}
+      @media (max-width:560px){.stage-mid{padding:8px 14px 2px}}
+      .para-info{
+        align-self:flex-start;margin-top:2px;background:var(--bg);border:1px solid var(--line);
+        border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;color:var(--muted);
+        font-variant-numeric:tabular-nums;
+      }
+      .para-alert{
+        flex:0 0 auto;margin:10px 0 0;background:var(--accent-soft);border:1.5px solid var(--accent);
+        color:var(--accent);border-radius:14px;padding:10px 16px;text-align:center;
+        font-size:clamp(19px,4vw,26px);font-weight:900;line-height:1.45;
+      }
+      .para-alert.last{background:var(--navy-soft);border-color:var(--navy);color:var(--navy)}
+      /* 整篇文档：按原文段落自然排版，当前句红色加粗（字号与上下文完全一致，
+         换句时整段不重新排版、不上下跳），上下文按距离虚化。
+         上下留大段空白，让第一句和最后一句也能滚到容器中间。 */
+      .doc-scroll{
+        flex:1;min-height:150px;overflow-y:auto;margin-top:10px;
+        background:var(--panel);border:1px solid var(--line);border-radius:18px;
+        box-shadow:var(--shadow);overscroll-behavior:contain;
+        -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+      }
+      .doc{
+        max-width:840px;margin:0 auto;padding:26dvh 30px;
+        font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-weight:600;
+        font-size:clamp(19px,2.4vw,24px);line-height:2.05;letter-spacing:.02em;
+        word-break:break-word;
+      }
+      @media (max-width:560px){.doc{padding-left:20px;padding-right:20px}}
+      /* 横屏宽屏时舞台别缩在中间：顶栏/按钮区、文本卡、文档都放宽贴边 */
+      @media (min-width:1150px){
+        .stage-top,.stage-controls{max-width:1280px}
+        .stage-mid{max-width:1220px}
+        .doc{max-width:1120px}
+      }
+      .doc-para{margin:0 0 1.15em;text-indent:2em;text-align:justify}
+      .doc-para:last-child{margin-bottom:0}
+      /* 虚化只过渡 opacity（0.18s）：filter 的 blur 直接切换、不做动画，
+         换句时手机上不用同时动画很多节点的模糊滤镜，少掉帧。 */
+      .doc-sent{
+        transition:opacity .18s ease,color .18s ease;
+      }
+      /* 当前句不用底色填充：iOS Safari 会把换行处底色块的硬边渲染成一条亮线。
+         字号与上下文完全一致（inherit，不放大），
+         只用红字+加粗区分，句首一条红色竖条（竖条只在句首出现一次，不逐行重复）。 */
+      .doc-sent.cur{
+        color:var(--accent);font-weight:900;
+        font-size:inherit;background:none;opacity:1;filter:none;
+        border-left:.14em solid var(--accent);padding-left:.18em;
+        /* 红条+内边距共占 .32em 宽，负边距抵掉，换句时段落不重新排版 */
+        margin-left:-.32em;
+      }
+      .doc-sent.d1{opacity:.8;filter:blur(.25px)}
+      .doc-sent.d2{opacity:.64;filter:blur(.5px)}
+      .doc-sent.d3{opacity:.52;filter:blur(.75px)}
+      .doc-sent.d4{opacity:.42;filter:blur(.95px)}
+      .doc-sent.d5{opacity:.3;filter:blur(1.15px)}
+      @media (prefers-reduced-motion:reduce){
+        .doc-sent{transition:none}
+        .progress>i{transition:none}
+      }
+      .countwrap{display:flex;align-items:center;gap:14px;margin-top:12px}
+      .countbar{flex:1;height:10px;border-radius:99px;background:var(--track);overflow:hidden}
+      .countbar>i{display:block;height:100%;background:var(--navy);border-radius:99px;width:100%}
+      .countbar.para-pause>i{background:var(--accent)}
+      .countnum{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+      .countnum small{font-size:13px;color:var(--muted);font-weight:500}
+      .adaptive-stage{margin-top:10px;color:var(--muted);font-size:13px;text-align:right;min-height:1.4em;font-variant-numeric:tabular-nums}
+      .tts-stage{margin-top:2px;color:var(--muted);font-size:13px;text-align:right;min-height:1.4em;font-variant-numeric:tabular-nums}
+      .voice-stage{margin-top:8px;color:var(--muted);font-size:14px;font-weight:700;text-align:right;min-height:1.5em}
+      .voice-stage.warn{
+        background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent);
+        border-radius:12px;padding:10px 14px;text-align:left;line-height:1.65;
+      }
+      .ctl.voice-toggle[aria-pressed="false"]{color:var(--muted)}
+      /* ---------- 开始前语音确认 ---------- */
+      .modal{
+        position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+        background:rgba(10,16,24,.52);padding:20px;
+        padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));
+      }
+      .modal-card{
+        background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;
+        box-shadow:var(--shadow);padding:22px;max-width:440px;width:100%;
+      }
+      .modal-card p{font-size:17px;font-weight:700;line-height:1.7;margin:0 0 18px}
+      .modal-actions{display:flex;gap:10px;flex-wrap:wrap}
+      .modal-actions .btn{flex:1 1 160px;min-height:52px}
+      .modal-actions .btn.primary{font-size:16px;padding:12px 18px}
+      .stage-controls{
+        flex:0 0 auto;
+        max-width:1080px;width:100%;margin:0 auto;padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));
+        display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;
+      }
+      .ctl{min-height:54px;padding:10px 22px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:16px}
+      .ctl:active{transform:scale(.97)}
+      .ctl.main{background:var(--accent);border-color:var(--accent);color:#fff;min-width:150px;font-size:18px}
+      @media (prefers-color-scheme: dark){.ctl.main{color:#1c0f0a}}
+      .ctl.small{min-height:46px;font-size:14px;padding:8px 16px;color:var(--muted)}
+      .donebox{text-align:center;padding:20px}
+      .donebox .big{font-family:"Noto Serif SC",serif;font-size:clamp(34px,7vw,56px);font-weight:900;margin:0 0 10px}
+      .donebox p{color:var(--muted);line-height:1.8;margin:0 0 22px}
+      /* ---------- 进度恢复提示 ---------- */
+      .resume-banner{
+        display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+        background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;
+        padding:14px 16px;margin:0 0 16px;
+      }
+      .resume-banner .rb-text{font-size:15.5px;font-weight:700;line-height:1.65;flex:1 1 240px}
+      .resume-banner .rb-actions{display:flex;gap:10px;flex-wrap:wrap}
+      .resume-banner .btn.primary{font-size:15px;padding:10px 22px}
+
+      /* ---------- 抄完核对 ---------- */
+      .check-wrap{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;max-width:980px;width:100%;margin:0 auto;padding:10px 18px calc(40px + env(safe-area-inset-bottom,0px))}
+      .check-bar{
+        position:sticky;top:0;z-index:5;background:var(--stage-bg);
+        padding:12px 0 12px;border-bottom:1px solid var(--line);margin-bottom:16px;
+      }
+      .check-bar-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+      .check-progress-text{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
+      .check-progress-text.done{color:var(--good)}
+      .check-bar .progress{margin-top:10px}
+      .check-bar .progress>i{background:var(--good)}
+      .check-actions{display:flex;gap:8px;flex-wrap:wrap}
+      .check-actions .btn{min-height:42px;padding:8px 16px;font-size:14px}
+      .check-head{text-align:center;padding:8px 0 18px}
+      .check-head .big{font-family:"Noto Serif SC",serif;font-size:clamp(30px,6vw,46px);font-weight:900;margin:0 0 8px}
+      .check-head p{color:var(--muted);line-height:1.8;margin:0}
+      .check-complete{
+        background:var(--good-soft);color:var(--good);border:1px solid var(--good);
+        border-radius:14px;padding:16px;text-align:center;font-size:19px;font-weight:900;margin:0 0 16px;
+      }
+      .check-list{margin:0;padding:0;list-style:none}
+      .check-list li{
+        display:flex;gap:12px;align-items:flex-start;background:var(--panel);
+        border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px;
+      }
+      .check-list li.done{background:var(--good-soft);border-color:var(--good)}
+      .check-list .no{flex:0 0 auto;min-width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+        display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;margin-top:2px}
+      .check-list li.done .no{background:var(--good);color:#fff}
+      .check-list .tx{flex:1;min-width:0;line-height:1.8;font-size:17px;word-break:break-word}
+      .check-list li.done .tx{color:var(--muted)}
+      .check-lab{
+        flex:0 0 auto;display:flex;align-items:center;gap:7px;min-height:44px;
+        font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer;padding:6px 2px;
+      }
+      .check-lab input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:var(--good);cursor:pointer;flex:0 0 auto}
+      .check-list li.done .check-lab{color:var(--good)}
+      @media (max-width:560px){
+        .check-list li{flex-wrap:wrap}
+        .check-list .tx{flex:1 1 calc(100% - 46px)}
+        .check-lab{margin-left:42px}
+      }
+      .hidden{display:none!important}
+    </style>
+  </head>
+  <body>
+
+    <!-- ============ 编辑视图 ============ -->
+    <div id="editor" class="wrap">
+      <header class="page-head">
+        <span class="brand-mark" aria-hidden="true">抄</span>
+        <div class="brand-text">
+          <h1>抄写轮播助手</h1>
+          <p>整篇按原文段落轮播，低头抄写不用抬头找行</p>
+        </div>
+      </header>
+      <p class="lead">把要抄的长文粘贴进来，轮播时<b>整篇文档按原文段落排版显示</b>，当前要抄的那句<b>红色加粗标记</b>，周围的上下文自动虚化，页面会自动滚动让当前句待在中间；每句停留的时间按字数自动算、可以调。打开<b>语音播报</b>后先读一遍再开始计时，低着头听着写就行。换到新段落时会明确提示<b>另起一行</b>。</p>
+
+      <div class="topline">
+        <div class="android-tip" id="androidTip">安卓设备：用浏览器打开本页，点菜单→添加到主屏幕，即可像 App 一样使用。</div>
+        <a class="fb-link" href="#feedback">有意见？反馈一下 ↓</a>
+      </div>
+
+      <div class="resume-banner hidden" id="resumeBanner" role="status">
+        <div class="rb-text" id="resumeText"></div>
+        <div class="rb-actions">
+          <button class="btn primary" id="btnResume">继续</button>
+          <button class="btn" id="btnRestart">重新开始</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section class="card">
+          <h2>要抄的文本</h2>
+          <div class="import-bar">
+            <button class="btn" id="btnImport" type="button">导入文档</button>
+            <input type="file" id="fileImport" class="hidden"
+              accept=".txt,.md,.docx,.pdf,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf" />
+            <span class="import-note">支持 .txt / .md / .docx / .pdf。文件在本地读取；开启自动生成语音后，句子会发到在线语音接口生成音频。</span>
+          </div>
+          <p class="import-status hidden" id="importStatus" role="status" aria-live="polite"></p>
+          <textarea id="input" placeholder="把长文粘贴到这里……&#10;&#10;可以是课文、范文、会议记录，任意长短都行。"></textarea>
+          <div class="stats">
+            <div class="stat"><div class="n" id="stChars">0</div><div class="t">总字数</div></div>
+            <div class="stat"><div class="n" id="stSents">0</div><div class="t">切分句数</div></div>
+            <div class="stat"><div class="n" id="stParas">0</div><div class="t">段落数</div></div>
+            <div class="stat"><div class="n" id="stTime">—</div><div class="t">预计抄完</div></div>
+          </div>
+          <p class="tts-status hidden" id="ttsStatus" role="status" aria-live="polite"></p>
+          <div class="startbar">
+            <button class="btn primary" id="btnStart" disabled>开始轮播</button>
+            <button class="btn" id="btnDownloadMp3" disabled>下载整篇语音（mp3）</button>
+            <button class="btn hidden" id="btnInstallApp">安装到桌面</button>
+            <button class="btn" id="btnSample">填一段示例试试</button>
+            <button class="btn ghost" id="btnClear">清空</button>
+          </div>
+          <p class="hint" style="margin:12px 0 0">播放时可上下滑动查看全文，当前句变化后会自动滚回中间。键盘：空格暂停 / 继续，← → 上一句 / 下一句。切到别的页面会自动暂停。</p>
+          <p class="hint hidden" id="installIosHint" style="margin:8px 0 0">iPhone / iPad：点底部分享按钮 →「添加到主屏幕」，以后点桌面的图标直接打开。</p>
+        </section>
+
+        <section class="card">
+          <h2>轮播设置</h2>
+
+          <div class="field">
+            <div class="flabel"><span>切分方式</span></div>
+            <div class="seg" id="segSplit">
+              <button data-v="clause">按分句</button>
+              <button data-v="sentence" class="on">按整句</button>
+              <button data-v="line">按行 / 段</button>
+            </div>
+            <div class="sub">长句抄起来容易丢字就选「按分句」，在逗号处也切开。文本里换一行或空一行就是新段落，轮播时会提示另起一行。</div>
+          </div>
+
+          <div class="field">
+            <label for="maxChars"><span>每片最多字数</span><span class="val" id="maxCharsVal">40 字</span></label>
+            <input type="range" id="maxChars" min="12" max="90" step="2" value="40" />
+            <div class="sub">超过这个长度的句子会自动再切开，避免一句太长、抄起来容易丢字。</div>
+          </div>
+
+          <div class="field">
+            <div class="flabel"><span>停留时长</span></div>
+            <div class="seg" id="segTiming">
+              <button data-v="perChar" class="on">按字数自动</button>
+              <button data-v="fixed">每句固定</button>
+            </div>
+          </div>
+
+          <div class="field" id="fieldPerChar">
+            <label for="secPerChar"><span>书写速度</span><span class="val" id="secPerCharVal">1.0 秒/字</span></label>
+            <input type="range" id="secPerChar" min="0.4" max="3" step="0.1" value="1" />
+            <div class="sub" id="speedHint">约 60 字/分钟。写得慢就往右拉，每句停留会相应变长。</div>
+          </div>
+
+          <div class="switchrow no-top">
+            <div>
+              <div class="lab">自适应速度</div>
+              <div class="desc" id="adaptiveDesc">已开启：抄几句后会根据你每句实际用的时间慢慢微调，贴合你的手速。</div>
+            </div>
+            <button class="switch" id="swAdaptive" role="switch" aria-checked="true" aria-label="自适应速度"></button>
+          </div>
+
+          <div class="field hidden" id="fieldFixed">
+            <label for="fixedSec"><span>每句停留</span><span class="val" id="fixedSecVal">30 秒</span></label>
+            <input type="range" id="fixedSec" min="5" max="120" step="5" value="30" />
+          </div>
+
+          <div class="field">
+            <label for="gapSec"><span>句间多停一会儿</span><span class="val" id="gapSecVal">2 秒</span></label>
+            <input type="range" id="gapSec" min="0" max="10" step="1" value="2" />
+            <div class="sub">每句写完后额外留的喘气时间。换到新段落时还会自动多停 3 秒，让你另起一行。</div>
+          </div>
+
+          <div class="set-label">语 音</div>
+
+          <div class="switchrow">
+            <div>
+              <div class="lab">语音播报</div>
+              <div class="desc">每句先读出来，读完才开始书写计时，听着写不用抬头。</div>
+            </div>
+            <button class="switch" id="swVoice" role="switch" aria-checked="false" aria-label="语音播报"></button>
+          </div>
+
+          <div id="voiceOpts" class="hidden">
+            <div class="field" style="margin-top:14px">
+              <label for="voiceRate"><span>朗读语速</span><span class="val" id="voiceRateVal">正常</span></label>
+              <input type="range" id="voiceRate" min="0.6" max="1.6" step="0.1" value="1" />
+            </div>
+            <div class="field">
+              <div class="flabel"><span>每句读几遍</span></div>
+              <div class="seg" id="segRepeat">
+                <button data-v="1" class="on">读 1 遍</button>
+                <button data-v="2">读 2 遍</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="voiceSel"><span>朗读音色（本机语音朗读）</span></label>
+              <select id="voiceSel"><option value="">系统默认中文音色</option></select>
+              <div class="sub" id="voiceNote"></div>
+              <div class="sub">上面的音色只对本机语音朗读生效（在线语音失败回退时用）。</div>
+            </div>
+          </div>
+
+          <div class="switchrow">
+            <div>
+              <div class="lab">导入后自动生成整篇语音</div>
+              <div class="desc">粘贴或导入文本后，在后台按句提前生成整篇语音（在线语音有三个真人声音色可选），轮播时直接播放现成的音频，长文也边播边生成。关掉后改用本机语音逐句朗读。生成时句子会发到在线语音接口，音频只缓存在本页内存里。</div>
+            </div>
+            <button class="switch" id="swAutoTts" role="switch" aria-checked="true" aria-label="导入后自动生成整篇语音"></button>
+          </div>
+
+          <div class="field">
+            <label for="fishVoiceSel"><span>在线语音音色（真人声）</span></label>
+            <select id="fishVoiceSel"></select>
+            <div class="sub">导入后自动生成的整篇语音就用这个音色（温柔动听 / 嘉岚 / 央视配音），切换后整篇按新音色重新生成。</div>
+          </div>
+
+          <div class="set-label">提醒与显示</div>
+
+          <div class="switchrow">
+            <div>
+              <div class="lab">换句提示音</div>
+              <div class="desc">切换到下一句时轻轻「叮」一声，换到新段落时连响两声，低着头也知道换段了。</div>
+            </div>
+            <button class="switch" id="swBeep" role="switch" aria-checked="true" aria-label="换句提示音"></button>
+          </div>
+
+          <div class="field" style="margin-top:14px">
+            <label for="fontScale"><span>轮播字号</span><span class="val" id="fontScaleVal">标准</span></label>
+            <input type="range" id="fontScale" min="0.75" max="1.5" step="0.05" value="1" />
+          </div>
+        </section>
+      </div>
+
+      <section class="card preview">
+        <h2>切分预览 <span style="color:var(--muted);font-weight:500;font-size:13px">（按段落分组，点任意一句可从那句开始）</span></h2>
+        <div id="previewEmpty" class="empty">还没有文本。粘贴进来之后，这里会列出切好的每一句和它的停留时长。</div>
+        <ol class="plist" id="plist"></ol>
+      </section>
+
+      <section class="card feedback" id="feedback">
+        <h2>意见反馈</h2>
+        <p class="fb-sub">用着哪里不顺手、想要什么新功能，或者发现了问题，都可以在这里告诉我们，我们会根据反馈及时更新。</p>
+        <form id="fbForm" novalidate>
+          <div class="fb-grid">
+            <div class="fb-field">
+              <label for="fbName"><span>你的称呼</span><span class="opt">选填</span></label>
+              <input type="text" id="fbName" autocomplete="name" placeholder="比如：小明" />
+            </div>
+            <div class="fb-field">
+              <label for="fbMessage"><span>反馈内容</span><span class="count"><span id="fbCount">0</span> / 2000</span></label>
+              <textarea id="fbMessage" maxlength="2000" required placeholder="说说你的想法……比如：希望能调节字号、语音读得太快、某一句切分不对。"></textarea>
+            </div>
+          </div>
+          <div class="fb-actions">
+            <button class="btn primary" type="submit" id="fbSubmit">提交反馈</button>
+            <span class="fb-status" id="fbStatus" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- ============ 轮播舞台 ============ -->
+    <div id="stage">
+      <div class="stage-top">
+        <div class="progress"><i id="progBar"></i></div>
+        <div class="stage-meta">
+          <span>第 <b id="metaIdx">1</b> / <b id="metaTotal">1</b> 句</span>
+          <span class="phase" id="metaPhase">书写中</span>
+          <span id="metaLeft"></span>
+        </div>
+      </div>
+
+      <div class="stage-mid" id="stageMid">
+        <div class="para-info" id="paraInfo"></div>
+        <div class="para-alert hidden" id="paraAlert" role="status"></div>
+        <div class="doc-scroll" id="docScroll" tabindex="0" aria-label="全文，当前要抄的句子以红色标记，可上下滑动查看">
+          <div class="doc" id="docBody"></div>
+        </div>
+        <div class="countwrap">
+          <div class="countbar"><i id="countBar"></i></div>
+          <div class="countnum"><span id="countNum">0</span><small> 秒</small></div>
+        </div>
+        <div class="voice-stage" id="voiceStageStatus" role="status" aria-live="polite"></div>
+        <div class="adaptive-stage" id="adaptiveStage"></div>
+        <div class="tts-stage" id="ttsStage"></div>
+      </div>
+
+      <div class="check-wrap hidden" id="checkMid">
+        <div class="check-head">
+          <p class="big">抄完了 🎉</p>
+          <p id="doneInfo"></p>
+          <p>对照手写稿逐句检查，确认无误就打勾。</p>
+        </div>
+        <div class="check-bar">
+          <div class="check-bar-row">
+            <span class="check-progress-text" id="checkProgressText">已核对 0 / 0 句</span>
+            <div class="check-actions">
+              <button class="btn" id="btnRecheck">重新核对</button>
+              <button class="btn" id="btnAgain">再抄一遍</button>
+              <button class="btn" id="btnBackEdit">返回编辑</button>
+            </div>
+          </div>
+          <div class="progress"><i id="checkProgBar"></i></div>
+        </div>
+        <div class="check-complete hidden" id="checkComplete">核对完成 🎉 全部句子都确认无误了。</div>
+        <ol class="check-list" id="checkList"></ol>
+      </div>
+
+      <div class="stage-controls" id="stageControls">
+        <button class="ctl small" id="btnExit">退出</button>
+        <button class="ctl" id="btnPrev">← 上一句</button>
+        <button class="ctl main" id="btnPause">暂停</button>
+        <button class="ctl" id="btnNext">下一句 →</button>
+        <button class="ctl small" id="btnPlus">＋5 秒</button>
+        <button class="ctl small voice-toggle" id="btnVoiceToggle" aria-pressed="false" aria-label="打开语音播报">🔇 语音关</button>
+        <button class="ctl small hidden" id="btnReread">重读本句</button>
+      </div>
+    </div>
+
+    <!-- ============ 开始前语音确认 ============ -->
+    <div class="modal hidden" id="voiceConfirm" role="dialog" aria-modal="true" aria-labelledby="voiceConfirmText">
+      <div class="modal-card">
+        <p id="voiceConfirmText">语音播报未开启，轮播将不朗读，要打开吗？</p>
+        <div class="modal-actions">
+          <button class="btn primary" id="btnVoiceConfirmOpen" type="button">打开语音并开始</button>
+          <button class="btn" id="btnVoiceConfirmSilent" type="button">不读，直接开始</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function(){
+        "use strict";
+        var $ = function(id){ return document.getElementById(id); };
+
+        var DEFAULT_SETTINGS = {
+          split: "sentence", maxChars: 40, timing: "perChar",
+          secPerChar: 1, fixedSec: 30, gapSec: 2,
+          voice: false, voiceRate: 1, repeat: 1, voiceURI: "", fishVoice: "", autoTts: true,
+          beep: true, fontScale: 1,
+          adaptive: true, adaptiveSecPerChar: 1, adaptiveSamples: 0
+        };
+        var settings = Object.assign({}, DEFAULT_SETTINGS);
+
+        var sentences = [];      // [{text, chars}]
+        var idx = 0;
+        var state = "editing";   // editing | playing | paused | done
+        var phase = "writing";   // reading | writing
+        var deadline = 0, remainingMs = 0, totalMs = 1, timer = null;
+        var readToken = 0;       // 使过期的朗读回调失效
+        var wakeLock = null;
+        var checked = [];        // 核对打勾状态，与 sentences 一一对应
+        var savedState = null;   // localStorage 里保存的进度
+        var STORAGE_KEY = "chaoxie-lunbo-state-v1";
+        var ADAPTIVE_KEY = "chaoxie-lunbo-adaptive-v1";
+        // 自适应采样：只记书写阶段（不含朗读）的实际用时。
+        // 点了 +5 秒 / 暂停过的那句 sampleValid 会被关掉，不计入学习，
+        // 免得把休息时间算成写字慢；上一句回到的句子同样不采样。
+        var writingStartedAt = 0;
+        var sampleValid = false;
+        var suppressNextSample = false;
+        var pendingParaPause = false; // 当前句是新段落第一句，书写前先多停 3 秒换行
+        // 整篇文档舞台：每句一个 span 节点，换句时只改当前句附近窗口的 class，
+        // 长文也不逐帧重排。手动滑动后 2 秒内不自动滚动，免得和用户打架。
+        var docNodes = [];
+        var docPrevIdx = -1;
+        var lastManualScrollAt = 0;
+        var programmaticScrollUntil = 0;
+        var docScrollRetry = null;
+        // 每句只自动滚动一次：记住已滚过的句号和正在等 rAF 的句号，
+        // 同一句内重复触发（开始定位+playCurrent、朗读→书写、重读等）直接跳过
+        var docScrolledIdx = -1;
+        var docScrollPendingIdx = -1;
+        var docScrollRafId = 0;
+
+        /* ---------- 切分 ---------- */
+        function isDigitCh(ch){
+          return (ch >= "0" && ch <= "9") || (ch >= "０" && ch <= "９");
+        }
+        // 数字内部的标点不是断句点：12.18 的小数点、1、2 的顿号、
+        // 1,000 的逗号、12:30 的冒号，前后都是数字时一律不切
+        function isNumericPunct(s, i){
+          return ".．、，,：:".indexOf(s[i]) >= 0 &&
+            i > 0 && i + 1 < s.length &&
+            isDigitCh(s[i - 1]) && isDigitCh(s[i + 1]);
+        }
+        // 硬切（找不到标点断点）正好落在 12.18 这类数字中间时，
+        // 把切点推到整个数字之后（含后面的右括号），不把日期/小数劈开
+        function adjustHardCut(p, cut){
+          if (cut <= 0 || cut >= p.length) return cut;
+          function isTok(ch){ return isDigitCh(ch) || ".．、，,：:".indexOf(ch) >= 0; }
+          if (!isTok(p[cut - 1]) || !isTok(p[cut])) return cut;
+          var start = cut - 1;
+          while (start > 0 && isTok(p[start - 1])) start--;
+          var end = cut;
+          while (end < p.length && isTok(p[end])) end++;
+          var hasNumericPunct = false;
+          for (var i = start; i < end; i++){
+            if (isNumericPunct(p, i)){ hasNumericPunct = true; break; }
+          }
+          if (!hasNumericPunct || end - start > 16) return cut;
+          while (end < p.length && "\"”’」』）)]】".indexOf(p[end]) >= 0) end++;
+          return end;
+        }
+        // 先按段落分（换行 / 空行分段，空行不单独成段），再在段内按句切分。
+        // 每句记下所属段号、段内句号、是不是段首 / 段尾；句子在全文中的
+        // 先后顺序和以前完全一致，所以旧进度存的句号照样能恢复。
+        function splitText(raw){
+          var text = (raw || "").replace(/\r\n?/g, "\n");
+          var paraPieces = [];   // [[段内小片, ...], ...]
+          if (settings.split === "line"){
+            text.split("\n").forEach(function(l){
+              l = l.trim(); if (l) paraPieces.push([l]);
+            });
+          } else {
+            var enders = settings.split === "clause" ? "。！？!?；;…，、：:" : "。！？!?；;…";
+            var closers = "\"”’」』）)]";
+            text.split("\n").forEach(function(para){
+              if (!para.trim()) return;
+              var pieces = [];
+              var start = 0;
+              for (var i = 0; i < para.length; i++){
+                if (enders.indexOf(para[i]) < 0 || isNumericPunct(para, i)) continue;
+                // 句首只有标点/空白时不单独成句，继续往后找真正的句末
+                if (!para.slice(start, i).trim()) continue;
+                var j = i;
+                while (j < para.length && enders.indexOf(para[j]) >= 0 &&
+                       !isNumericPunct(para, j)) j++;
+                while (j < para.length && closers.indexOf(para[j]) >= 0) j++;
+                var s = para.slice(start, j).trim();
+                if (s) pieces.push(s);
+                start = j;
+                i = j - 1;
+              }
+              var tail = para.slice(start).trim();
+              if (tail) pieces.push(tail);
+              if (pieces.length) paraPieces.push(pieces);
+            });
+          }
+          // 超长再切：优先在标点处断，但数字内部的标点（12.18、1、2）不作断点；
+          // 切开的小片仍属于原来那一段，段内句号顺延
+          var paraArrays = paraPieces.map(function(pieces){
+            var arr = [];
+            pieces.forEach(function(p){
+              while (p.length > settings.maxChars){
+                var cut = -1;
+                var windowEnd = Math.min(p.length, settings.maxChars);
+                for (var i = windowEnd - 1; i >= Math.floor(settings.maxChars * 0.45); i--){
+                  if ("，、；：。！？,.!?;: ".indexOf(p[i]) >= 0 &&
+                      !isNumericPunct(p, i)){ cut = i + 1; break; }
+                }
+                if (cut < 0) cut = adjustHardCut(p, settings.maxChars);
+                var head = p.slice(0, cut).trim();
+                if (head) arr.push(head);
+                p = p.slice(cut).trim();
+              }
+              if (p) arr.push(p);
+            });
+            return arr;
+          }).filter(function(arr){ return arr.length; });
+          var out = [];
+          paraArrays.forEach(function(arr, paraIndex){
+            arr.forEach(function(t, i){
+              out.push({
+                text: t,
+                chars: t.replace(/\s/g, "").length,
+                para: paraIndex + 1,
+                paraSentence: i + 1,
+                paraTotal: arr.length,
+                paraCount: paraArrays.length,
+                isParaFirst: i === 0,
+                isParaLast: i === arr.length - 1
+              });
+            });
+          });
+          return out;
+        }
+        // 新段落第一句（全文第一句不算：开头不用另起一行）
+        function isNewParaSentence(s){
+          return !!(s && s.isParaFirst && s.para > 1);
+        }
+        function paraPauseSeconds(s){
+          return isNewParaSentence(s) ? 3 : 0;
+        }
+        function writeSeconds(s){
+          var base = settings.timing === "fixed" ? settings.fixedSec
+                     : Math.max(4, s.chars * effectiveSecPerChar());
+          return base + settings.gapSec;
+        }
+        function readSeconds(s){
+          if (!settings.voice) return 0;
+          return (s.chars / (4 * settings.voiceRate)) * settings.repeat;
+        }
+        function fmtDur(sec){
+          sec = Math.round(sec);
+          if (sec < 60) return sec + " 秒";
+          var m = Math.floor(sec / 60), s = sec % 60;
+          if (m < 60) return s ? m + " 分 " + s + " 秒" : m + " 分钟";
+          var h = Math.floor(m / 60);
+          return h + " 小时 " + (m % 60) + " 分";
+        }
+
+        /* ---------- 自适应书写速度 ---------- */
+        // 速度是人的习惯、不是文本的：单独存一份，换新文本 / 导入 / 清空
+        // 都不清它；同时也随进度一起存进 savedState.settings。
+        // 只有点「重新开始」或关掉自适应开关才重置学习结果。
+        function clampSpeed(v){
+          v = +v;
+          if (!isFinite(v)) v = 1;
+          return Math.max(0.4, Math.min(3, v));
+        }
+        function fmtSpeed(v){
+          return clampSpeed(v).toFixed(2).replace(/0$/, "");
+        }
+        function normalizeAdaptiveSettings(obj){
+          if (typeof obj.adaptive !== "boolean") obj.adaptive = true;
+          obj.secPerChar = clampSpeed(obj.secPerChar == null ? 1 : obj.secPerChar);
+          if (obj.adaptiveSecPerChar == null || !isFinite(+obj.adaptiveSecPerChar)){
+            obj.adaptiveSecPerChar = obj.secPerChar;
+          }
+          obj.adaptiveSecPerChar =
+            Math.round(clampSpeed(obj.adaptiveSecPerChar) * 1000) / 1000;
+          obj.adaptiveSamples = Math.max(0, Math.floor(+obj.adaptiveSamples || 0));
+          return obj;
+        }
+        function effectiveSecPerChar(){
+          return settings.adaptive
+            ? clampSpeed(settings.adaptiveSecPerChar)
+            : clampSpeed(settings.secPerChar);
+        }
+        function saveAdaptiveStore(){
+          try {
+            localStorage.setItem(ADAPTIVE_KEY, JSON.stringify({
+              adaptive: !!settings.adaptive,
+              adaptiveSecPerChar: clampSpeed(settings.adaptiveSecPerChar),
+              adaptiveSamples: Math.max(0, Math.floor(+settings.adaptiveSamples || 0)),
+              secPerChar: clampSpeed(settings.secPerChar)
+            }));
+          } catch(e){}
+        }
+        function loadAdaptiveStore(){
+          try {
+            var raw = localStorage.getItem(ADAPTIVE_KEY);
+            if (!raw) return null;
+            var s = JSON.parse(raw);
+            if (!s || typeof s !== "object") return null;
+            return s;
+          } catch(e){ return null; }
+        }
+        function applyAdaptiveStore(store){
+          if (!store) return;
+          if (typeof store.adaptive === "boolean") settings.adaptive = store.adaptive;
+          if (store.secPerChar != null && isFinite(+store.secPerChar)){
+            settings.secPerChar = clampSpeed(store.secPerChar);
+          }
+          if (store.adaptiveSecPerChar != null && isFinite(+store.adaptiveSecPerChar)){
+            settings.adaptiveSecPerChar = clampSpeed(store.adaptiveSecPerChar);
+          }
+          if (store.adaptiveSamples != null){
+            settings.adaptiveSamples = Math.max(0, Math.floor(+store.adaptiveSamples || 0));
+          }
+          normalizeAdaptiveSettings(settings);
+        }
+        function resetAdaptiveSpeed(){
+          settings.adaptiveSecPerChar = clampSpeed(settings.secPerChar);
+          settings.adaptiveSamples = 0;
+          saveAdaptiveStore();
+          updateAdaptiveUI();
+        }
+        function updateAdaptiveUI(){
+          var sw = $("swAdaptive");
+          if (sw) sw.setAttribute("aria-checked", settings.adaptive ? "true" : "false");
+          var eff = effectiveSecPerChar();
+          var samples = Math.max(0, Math.floor(+settings.adaptiveSamples || 0));
+          var desc;
+          if (!settings.adaptive){
+            desc = "已关闭：按手动速度 " + fmtSpeed(settings.secPerChar) +
+              " 秒/字抄写，不再自动调整。重新打开后会从手动速度开始学习。";
+          } else if (samples > 0){
+            desc = "已按你的速度调到 " + fmtSpeed(eff) + " 秒/字（约 " +
+              Math.round(60 / eff) + " 字/分钟，已学习 " + samples +
+              " 句）。每句结束后只微调一点，不会一下跳太多；关掉开关会重置。";
+          } else {
+            desc = "已开启：当前 " + fmtSpeed(eff) +
+              " 秒/字。抄几句后会根据你每句实际用的时间慢慢微调，贴合你的手速。";
+          }
+          if (settings.timing === "fixed"){
+            desc += " 当前是每句固定时长，自适应暂不生效，切回「按字数自动」后生效。";
+          }
+          var descEl = $("adaptiveDesc");
+          if (descEl) descEl.textContent = desc;
+          var hint = $("speedHint");
+          if (hint){
+            hint.textContent = settings.adaptive
+              ? (samples > 0
+                  ? "手动速度约 " + Math.round(60 / settings.secPerChar) +
+                    " 字/分钟（关掉自适应后生效）；当前实际按下方自适应速度抄写，拖滑杆不会重置已学习的速度。"
+                  : "手动起点约 " + Math.round(60 / settings.secPerChar) +
+                    " 字/分钟；还没开始学习，拖动滑杆会同步调整自适应起点。")
+              : "约 " + Math.round(60 / settings.secPerChar) +
+                " 字/分钟。写得慢就往右拉，每句停留会相应变长。";
+          }
+          var stage = $("adaptiveStage");
+          if (stage){
+            stage.textContent = (settings.adaptive && settings.timing === "perChar")
+              ? (samples > 0
+                  ? "自适应速度 " + fmtSpeed(eff) + " 秒/字"
+                  : "自适应已开，正在学习你的速度 · 当前 " + fmtSpeed(eff) + " 秒/字")
+              : "";
+          }
+        }
+        function discardSampleAttempt(){
+          sampleValid = false;
+          writingStartedAt = 0;
+        }
+        // 一句结束时学习一次：实测 = 实际书写用时 ÷ 字数，
+        // 新速度 = 旧 × 0.7 + 实测 × 0.3，单次最多调 ±0.2 秒/字，
+        // 总范围限制在 0.4–3 秒/字。只由「下一句」和倒计时走完触发。
+        function collectSample(){
+          if (!sampleValid || !writingStartedAt){ discardSampleAttempt(); return; }
+          var s = sentences[idx];
+          var elapsedSec = (Date.now() - writingStartedAt) / 1000;
+          discardSampleAttempt();
+          if (!settings.adaptive || settings.timing !== "perChar") return;
+          if (!s || s.chars < 5) return;
+          if (!(elapsedSec > 0)) return;
+          var measured = elapsedSec / s.chars;
+          // 写得再快也不可能 0.2 秒/字：这是快速跳句，不是真的写完了，
+          // 不计入学习，否则连点几下「下一句」就把速度拉到最快
+          if (measured < 0.2) return;
+          var old = clampSpeed(settings.adaptiveSecPerChar);
+          var target = old * 0.7 + measured * 0.3;
+          var delta = Math.max(-0.2, Math.min(0.2, target - old));
+          settings.adaptiveSecPerChar =
+            Math.round(clampSpeed(old + delta) * 1000) / 1000;
+          settings.adaptiveSamples =
+            Math.max(0, Math.floor(+settings.adaptiveSamples || 0)) + 1;
+          saveAdaptiveStore();
+          updateAdaptiveUI();
+        }
+
+        /* ---------- 进度自动保存（localStorage） ---------- */
+        function totalChars(){
+          return sentences.reduce(function(a, s){ return a + s.chars; }, 0);
+        }
+        function copiedCharsUpTo(n){
+          var sum = 0;
+          for (var i = 0; i < n && i < sentences.length; i++) sum += sentences[i].chars;
+          return sum;
+        }
+        // phaseName: copying（抄写中）| check（核对中）| done（已抄完，待继续核对）
+        function persist(phaseName){
+          if (!sentences.length) return;
+          var text = $("input").value;
+          if (!text.trim()) return;
+          if (checked.length !== sentences.length){
+            checked = sentences.map(function(_, i){ return !!checked[i]; });
+          }
+          savedState = {
+            v: 1,
+            text: text,
+            settings: Object.assign({}, settings),
+            idx: idx,
+            total: sentences.length,
+            copiedChars: phaseName === "copying" ? copiedCharsUpTo(idx) : totalChars(),
+            checked: checked.slice(),
+            phase: phaseName,
+            savedAt: Date.now()
+          };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState)); } catch(e){}
+          saveAdaptiveStore();
+        }
+        // 只清进度，不清自适应速度：换新文本时速度保留
+        function clearSaved(){
+          savedState = null;
+          try { localStorage.removeItem(STORAGE_KEY); } catch(e){}
+          $("resumeBanner").classList.add("hidden");
+        }
+        function loadSaved(){
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return null;
+            var s = JSON.parse(raw);
+            if (!s || typeof s.text !== "string" || !s.text.trim()) return null;
+            if (!s.settings || typeof s.settings !== "object") s.settings = {};
+            // 旧默认书写速度是 2.0 秒/字，太慢；存的值正好是 2 时按旧默认值
+            // 处理，换成新默认 1.0 并写回。手动调过的其他值不动。
+            var migrated = false;
+            if (s.settings.secPerChar === 2){
+              s.settings.secPerChar = 1;
+              migrated = true;
+            }
+            // 旧进度没有自适应字段时，从手动速度开始学习
+            normalizeAdaptiveSettings(s.settings);
+            if (migrated){
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch(e2){}
+            }
+            return s;
+          } catch(e){ return null; }
+        }
+        // 设置改动时同步到已保存进度；切分方式 / 每片字数变了，旧句号就对不上了，旧进度作废
+        function onSettingChanged(key){
+          if (!savedState) return;
+          if ($("input").value !== savedState.text) return;
+          if ((key === "split" || key === "maxChars") &&
+              settings[key] !== savedState.settings[key]){
+            clearSaved();
+            return;
+          }
+          savedState.settings = Object.assign({}, settings);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState)); } catch(e){}
+        }
+        function segSync(id, val){
+          var btns = $(id).querySelectorAll("button");
+          for (var i = 0; i < btns.length; i++){
+            btns[i].classList.toggle("on", btns[i].getAttribute("data-v") === String(val));
+          }
+        }
+        function syncControls(){
+          segSync("segSplit", settings.split);
+          segSync("segTiming", settings.timing);
+          segSync("segRepeat", settings.repeat);
+          $("fieldPerChar").classList.toggle("hidden", settings.timing !== "perChar");
+          $("fieldFixed").classList.toggle("hidden", settings.timing !== "fixed");
+          $("maxChars").value = settings.maxChars;
+          $("maxCharsVal").textContent = settings.maxChars + " 字";
+          $("secPerChar").value = settings.secPerChar;
+          $("secPerCharVal").textContent = (+settings.secPerChar).toFixed(1) + " 秒/字";
+          $("fixedSec").value = settings.fixedSec;
+          $("fixedSecVal").textContent = settings.fixedSec + " 秒";
+          $("gapSec").value = settings.gapSec;
+          $("gapSecVal").textContent = settings.gapSec + " 秒";
+          $("voiceRate").value = settings.voiceRate;
+          $("voiceRateVal").textContent = settings.voiceRate < 0.95
+            ? "慢 " + (+settings.voiceRate).toFixed(1) + "×"
+            : settings.voiceRate > 1.05
+              ? "快 " + (+settings.voiceRate).toFixed(1) + "×" : "正常";
+          $("fontScale").value = settings.fontScale;
+          $("fontScaleVal").textContent = settings.fontScale < 0.95 ? "小"
+            : settings.fontScale > 1.05
+              ? "大 " + (+settings.fontScale).toFixed(2).replace(/0$/, "") + "×" : "标准";
+          $("swVoice").setAttribute("aria-checked", settings.voice ? "true" : "false");
+          $("voiceOpts").classList.toggle("hidden", !settings.voice);
+          $("swAutoTts").setAttribute("aria-checked", settings.autoTts ? "true" : "false");
+          $("swBeep").setAttribute("aria-checked", settings.beep ? "true" : "false");
+          $("voiceSel").value = settings.voiceURI || "";
+          loadFishVoices();
+          $("fishVoiceSel").value = getFishVoice();
+          updateVoiceToggleUI();
+          updateAdaptiveUI();
+        }
+        function applySavedToEditor(s){
+          settings = Object.assign({}, DEFAULT_SETTINGS, s.settings);
+          normalizeAdaptiveSettings(settings);
+          // 自适应速度以单独存的那份为准（换过新文本后它更新），
+          // 没有单独存过时，把进度里带的那份补存一份
+          var store = loadAdaptiveStore();
+          if (store) applyAdaptiveStore(store);
+          else saveAdaptiveStore();
+          $("input").value = s.text;
+          syncControls();
+          refresh();
+          checked = sentences.map(function(_, i){
+            return !!(s.checked && s.checked[i]);
+          });
+        }
+        function showResumeBanner(s){
+          var doneCount = (s.checked || []).filter(Boolean).length;
+          if (s.phase === "done" || s.phase === "check"){
+            $("resumeText").textContent = "上次已经抄完了，核对到 " + doneCount + " / " +
+              s.total + " 句，继续核对吗？";
+            $("btnResume").textContent = "继续核对";
+          } else {
+            $("resumeText").textContent = "上次抄到第 " + (s.idx + 1) + " / " + s.total +
+              " 句（已抄 " + s.copiedChars + " 字），继续吗？";
+            $("btnResume").textContent = "继续";
+          }
+          $("resumeBanner").classList.remove("hidden");
+        }
+
+        /* ---------- 编辑视图刷新 ---------- */
+        function refresh(){
+          sentences = splitText($("input").value);
+          var chars = sentences.reduce(function(a, s){ return a + s.chars; }, 0);
+          var total = sentences.reduce(function(a, s){
+            return a + writeSeconds(s) + readSeconds(s) + paraPauseSeconds(s);
+          }, 0);
+          $("stChars").textContent = chars;
+          $("stSents").textContent = sentences.length;
+          $("stParas").textContent = sentences.length ? sentences[0].paraCount : 0;
+          $("stTime").textContent = sentences.length ? fmtDur(total) : "—";
+          $("btnStart").disabled = !sentences.length;
+          $("previewEmpty").style.display = sentences.length ? "none" : "";
+          var html = "";
+          var lastPara = 0;
+          sentences.forEach(function(s, i){
+            if (s.para !== lastPara){
+              html += '<li class="para-head"><span class="para-head-label">第 ' + s.para +
+                      ' 段</span><span class="para-head-count">共 ' + s.paraTotal + ' 句</span></li>';
+              lastPara = s.para;
+            }
+            var tag = "";
+            if (isNewParaSentence(s) && s.isParaLast){
+              tag = '<span class="para-tag">新段落 · 本段只有这一句</span>';
+            } else if (isNewParaSentence(s)){
+              tag = '<span class="para-tag">新段落 · 多停 3 秒</span>';
+            } else if (s.isParaLast && i < sentences.length - 1){
+              tag = '<span class="para-tag">本段最后一句</span>';
+            }
+            html += '<li data-i="' + i + '"><span class="no">' + (i + 1) + '</span>' +
+                    '<span class="tx"></span>' +
+                    '<span class="du">' + s.chars + ' 字 · ' +
+                    Math.round(writeSeconds(s) + paraPauseSeconds(s)) + ' 秒' + tag + '</span></li>';
+          });
+          $("plist").innerHTML = html;
+          var lis = $("plist").querySelectorAll("li[data-i]");
+          for (var i = 0; i < lis.length; i++){
+            var n = +lis[i].getAttribute("data-i");
+            lis[i].querySelector(".tx").textContent = sentences[n].text;
+            lis[i].addEventListener("click", (function(m){
+              return function(){ requestStart(m, false); };
+            })(n));
+          }
+          // 文本或切分变了，旧音频缓存作废并重新生成；没变则不动
+          syncTtsWithSentences();
+        }
+        /* ---------- 语音 ---------- */
+        var voices = [];
+        function loadVoices(){
+          if (!("speechSynthesis" in window)) return;
+          voices = window.speechSynthesis.getVoices().filter(function(v){
+            return /^zh/i.test(v.lang) || /chinese|mandarin/i.test(v.name);
+          });
+          var sel = $("voiceSel");
+          var cur = settings.voiceURI || sel.value;
+          sel.innerHTML = '<option value="">系统默认中文音色</option>';
+          voices.forEach(function(v){
+            var o = document.createElement("option");
+            o.value = v.voiceURI; o.textContent = v.name + "（" + v.lang + "）";
+            sel.appendChild(o);
+          });
+          sel.value = cur;
+          $("voiceNote").textContent = voices.length
+            ? "共找到 " + voices.length + " 个中文音色。"
+            : "这台设备没找到中文音色，播报可能读不准，可以先点「开始轮播」试听一句。";
+        }
+        if ("speechSynthesis" in window){
+          loadVoices();
+          window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        /* ---------- 在线整篇语音：导入后后台按句生成，内存缓存 ---------- */
+        // 接口单次最长 800 字；句子本身已被切分上限压在 90 字以内，
+        // 万一有超长句，再按 800 字分块生成后拼回这一句。
+        // 在线语音是 Fish Audio 真人声，三个音色在设置里选；
+        // 朗读音色下拉框只管本机语音朗读（在线失败回退时用）。
+        // ---- 自行部署配置：把下面两个地址换成你自己的 Worker 地址 ----
+        // 留空 = 不用在线语音（只用本机语音朗读）和不用反馈功能，
+        // 这样别人部署时不会用到作者的后端和额度。
+        var TTS_BASE = "";       // 例如 "https://chaoxie-tts.<你的子域名>.workers.dev"
+        var FEEDBACK_BASE = "";  // 例如 "https://chaoxie-feedback.<你的子域名>.workers.dev"
+        var TTS_ENDPOINT = TTS_BASE ? TTS_BASE + "/tts" : "";
+        var TTS_VOICES_URL = TTS_BASE ? TTS_BASE + "/voices" : "";
+        var FEEDBACK_ENDPOINT = FEEDBACK_BASE ? FEEDBACK_BASE + "/feedback" : "";
+        // Fish 音色列表：先用内置的三条兜底，再从 /voices 拉最新的；
+        // 接口拉不到就用兜底列表，选单照常用。
+        var FISH_VOICES_FALLBACK = [
+          {id: "faccba1a8ac54016bcfc02761285e67f", label: "温柔动听", desc: "女声（默认）· 温柔动听，抑扬顿挫"},
+          {id: "fbe02f8306fc4d3d915e9871722a39d5", label: "嘉岚", desc: "女声2 · 轻柔讲故事"},
+          {id: "59cb5986671546eaa6ca8ae6f29f6d22", label: "央视配音", desc: "男声 · 播音腔，正式朗读"}
+        ];
+        var FISH_DEFAULT_VOICE = FISH_VOICES_FALLBACK[0].id;
+        var fishVoicesLoaded = false;
+        function getFishVoice(){ return settings.fishVoice || FISH_DEFAULT_VOICE; }
+        function loadFishVoices(){
+          var sel = $("fishVoiceSel");
+          if (!sel || fishVoicesLoaded) return;
+          fishVoicesLoaded = true;
+          function fill(list){
+            var cur = getFishVoice();
+            sel.innerHTML = "";
+            list.forEach(function(v){
+              var o = document.createElement("option");
+              o.value = v.id; o.textContent = v.label + "（" + v.desc + "）";
+              sel.appendChild(o);
+            });
+            sel.value = cur;
+            if (!sel.value) sel.value = list[0].id;
+            // 存的音色 id 已不在新列表里（服务端换了音色）：
+            // 同步成实际选中的，免得下次请求还带着失效 id
+            if (settings.fishVoice && sel.value !== settings.fishVoice){
+              settings.fishVoice = sel.value;
+            }
+          }
+          fill(FISH_VOICES_FALLBACK);
+          if (!window.fetch || !TTS_VOICES_URL) return;
+          fetch(TTS_VOICES_URL).then(function(res){
+            if (!res.ok) throw new Error("voices " + res.status);
+            return res.json();
+          }).then(function(data){
+            if (data && data.voices && data.voices.length) fill(data.voices);
+          }).catch(function(){ /* 拉不到就用兜底列表 */ });
+        }
+        var ttsEntries = [];        // 与 sentences 一一对应 {text,status,blob,url,queued}
+        var ttsQueue = [];          // 待生成的句号，最多 2 个并发
+        var ttsActive = 0;
+        var ttsRunId = 0;           // 文本变化 / 关闭开关时递增，作废在途请求
+        var ttsSignature = null;    // 当前缓存对应的句子集合指纹
+        var ttsUnavailable = false; // 断网或接口连续报错：整篇回退本机语音
+        var ttsFailStreak = 0;
+        var ttsDebounce = null;
+        var ttsControllers = {};
+        var ttsWaiters = [];
+        var ttsDownloadPreparing = false;
+        var ttsPrimed = false;      // 打开页面时按已保存进度预生成
+        var ttsMessageOverride = "";
+        var ttsMessageKind = "";
+        var readingMode = null;     // online | local | failed | null
+        var voiceFailure = false;   // 本句在线+本机都出不了声，舞台上明确提示
+        var pendingStart = null;    // 语音确认弹窗待执行的开始请求 {n, resume}
+        var silentAudioUrl = null;  // 解锁用的极短静音音频（内存生成）
+        var audioUnlocked = false;
+        var ttsAudio = null;
+        try {
+          ttsAudio = new Audio();
+          ttsAudio.preload = "auto";
+          ttsAudio.preservesPitch = true;
+          ttsAudio.webkitPreservesPitch = true;
+        } catch(e){ ttsAudio = null; }
+        // 提示音也用 <audio> 元素（和朗读同一条媒体音频流），各一个音高
+        var beepAudio880 = null, beepAudio1320 = null;
+        try {
+          beepAudio880 = new Audio();
+          beepAudio880.preload = "auto";
+          beepAudio1320 = new Audio();
+          beepAudio1320.preload = "auto";
+        } catch(e){ beepAudio880 = null; beepAudio1320 = null; }
+
+        /* ---------- 朗读状态 / 舞台喇叭 / 音频解锁 ---------- */
+        function setVoiceStatus(mode){
+          var el = $("voiceStageStatus");
+          if (!el) return;
+          el.classList.remove("warn");
+          if (!settings.voice){
+            el.textContent = "🔇 语音已关";
+            return;
+          }
+          if (mode === "failed" || voiceFailure){
+            // 不点名某个浏览器：公开工具的使用者未必装了 Chrome，
+            // 只要是系统浏览器（Chrome、Edge、Firefox 等）都行，
+            // 真正要避开的是微信、抖音等 App 里点开的内置网页；
+            // 实在播不出，还可以回编辑区下载整篇语音再听
+            el.textContent = "⚠️ 播不出声音：请用系统浏览器打开本页（Chrome、Edge、Firefox 等都行，不要用微信、抖音里点开），并确认媒体音量已打开；也可以回编辑区点「下载整篇语音（mp3）」再听";
+            el.classList.add("warn");
+            return;
+          }
+          if (mode === "reading" || (phase === "reading" && state === "playing")){
+            el.textContent = "🔊 朗读中";
+            return;
+          }
+          el.textContent = "🔊 语音已开";
+        }
+        function updateVoiceToggleUI(){
+          var btn = $("btnVoiceToggle");
+          if (btn){
+            btn.textContent = settings.voice ? "🔊 语音开" : "🔇 语音关";
+            btn.setAttribute("aria-pressed", settings.voice ? "true" : "false");
+            btn.setAttribute("aria-label", settings.voice ? "关闭语音播报" : "打开语音播报");
+          }
+          var rr = $("btnReread");
+          if (rr) rr.classList.toggle("hidden", !settings.voice);
+          setVoiceStatus();
+        }
+        // 语音开关的唯一入口：设置页开关、开始前确认、舞台喇叭都同步到这里，
+        // 并写回已保存进度（开始轮播 / 舞台切换时还会 persist 到本地存储）
+        function setVoiceSetting(on){
+          settings.voice = !!on;
+          $("swVoice").setAttribute("aria-checked", settings.voice ? "true" : "false");
+          $("voiceOpts").classList.toggle("hidden", !settings.voice);
+          if (settings.voice){ loadVoices(); loadFishVoices(); }
+          onSettingChanged("voice");
+          updateVoiceToggleUI();
+        }
+        function markVoiceFailure(token){
+          if (token != null && token !== readToken) return;
+          voiceFailure = true;
+          readingMode = "failed";
+          setVoiceStatus("failed");
+        }
+        function getSilentAudioUrl(){
+          if (silentAudioUrl) return silentAudioUrl;
+          try {
+            // 0.05 秒静音 WAV，内存里生成，不用外部文件
+            var sampleRate = 8000, samples = 400;
+            var buffer = new ArrayBuffer(44 + samples * 2);
+            var view = new DataView(buffer);
+            function writeStr(off, str){
+              for (var i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+            }
+            writeStr(0, "RIFF");
+            view.setUint32(4, 36 + samples * 2, true);
+            writeStr(8, "WAVE");
+            writeStr(12, "fmt ");
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, "data");
+            view.setUint32(40, samples * 2, true);
+            // 采样区默认全 0，就是静音
+            silentAudioUrl = URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+          } catch(e){ silentAudioUrl = ""; }
+          return silentAudioUrl;
+        }
+        // 提示音改走 <audio> 元素：之前用 Web Audio 振荡器发声，安卓上每次
+        // 发声都会让系统把朗读音频压低几秒（音频焦点 ducking），读的前几秒
+        // 声音变小。提示音和朗读都走媒体音频流，就不再互相压音量。
+        var beepUrls = {};
+        function getBeepAudioUrl(freq){
+          if (beepUrls[freq]) return beepUrls[freq];
+          try {
+            // 0.35 秒正弦「叮」声，内存里生成，不用外部文件
+            var sampleRate = 8000, samples = 2800;
+            var buffer = new ArrayBuffer(44 + samples * 2);
+            var view = new DataView(buffer);
+            function writeStr(off, str){
+              for (var i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+            }
+            writeStr(0, "RIFF");
+            view.setUint32(4, 36 + samples * 2, true);
+            writeStr(8, "WAVE");
+            writeStr(12, "fmt ");
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, "data");
+            view.setUint32(40, samples * 2, true);
+            for (var i = 0; i < samples; i++){
+              var t = i / sampleRate;
+              var amp = t < 0.02 ? 0.12 * (t / 0.02) : 0.12 * Math.exp(-(t - 0.02) * 21.5);
+              view.setInt16(44 + i * 2, Math.round(amp * 32767 * Math.sin(2 * Math.PI * freq * t)), true);
+            }
+            beepUrls[freq] = URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+          } catch(e){ beepUrls[freq] = ""; }
+          return beepUrls[freq];
+        }
+        // 手势里把提示音元素也解锁（静音播一下再停），之后定时器里播才不被拦截
+        function primeBeepAudio(){
+          try {
+            if (beepAudio880){
+              if (!beepAudio880.src) beepAudio880.src = getBeepAudioUrl(880);
+              beepAudio880.muted = true;
+              var p1 = beepAudio880.play();
+              if (p1 && p1.catch) p1.catch(function(){});
+              beepAudio880.pause();
+              try { beepAudio880.currentTime = 0; } catch(e){}
+              beepAudio880.muted = false;
+            }
+            if (beepAudio1320){
+              if (!beepAudio1320.src) beepAudio1320.src = getBeepAudioUrl(1320);
+              beepAudio1320.muted = true;
+              var p2 = beepAudio1320.play();
+              if (p2 && p2.catch) p2.catch(function(){});
+              beepAudio1320.pause();
+              try { beepAudio1320.currentTime = 0; } catch(e){}
+              beepAudio1320.muted = false;
+            }
+          } catch(e){}
+        }
+        // 必须在点击回调里同步调用：iOS Safari 和抖音/微信内置浏览器只认
+        // 用户手势里发起的播放，定时器里再 play() 会被直接拒绝。
+        // 这里把出声通道都在手势里解锁：在线音频元素、提示音元素、
+        // 本机 speechSynthesis。紧接着 startAt 里真正的朗读也在同一手势内发起。
+        function unlockAudioForPlayback(startIndex){
+          primeBeepAudio();
+          try {
+            if (ttsAudio){
+              var entry = (settings.autoTts && ttsSignature === ttsSig(sentences))
+                ? ttsEntries[startIndex] : null;
+              var src = (entry && entry.status === "ready" && entry.url)
+                ? entry.url : getSilentAudioUrl();
+              ttsAudio.onended = null;
+              ttsAudio.onerror = null;
+              try { ttsAudio.pause(); } catch(e){}
+              if (src && ttsAudio.src !== src) ttsAudio.src = src;
+              try { ttsAudio.currentTime = 0; } catch(e){}
+              ttsAudio.muted = true;
+              var p = ttsAudio.play();
+              if (p && p.catch) p.catch(function(){});
+              ttsAudio.pause();
+              try { ttsAudio.currentTime = 0; } catch(e){}
+              ttsAudio.muted = false;
+            }
+          } catch(e){
+            try { if (ttsAudio) ttsAudio.muted = false; } catch(e2){}
+          }
+          try {
+            if (settings.voice && "speechSynthesis" in window &&
+                window.SpeechSynthesisUtterance){
+              var u = new SpeechSynthesisUtterance("。");
+              u.lang = "zh-CN";
+              u.volume = 0;
+              u.rate = 1;
+              window.speechSynthesis.speak(u);
+            }
+          } catch(e){}
+          audioUnlocked = true;
+          document.body.setAttribute("data-audio-unlocked", "true");
+        }
+        // 所有开始入口（开始轮播 / 点预览句 / 继续进度 / 再抄一遍）都走这里：
+        // 语音开着就在点击手势里解锁后直接开始；关着先弹一次确认，
+        // 选「打开语音并开始」会把开关打开并随进度保存到本地存储。
+        function requestStart(n, resume){
+          if (!sentences.length) return;
+          if (settings.voice){
+            unlockAudioForPlayback(n);
+            startAt(n, resume);
+            return;
+          }
+          pendingStart = { n: n, resume: !!resume };
+          $("voiceConfirm").classList.remove("hidden");
+          $("btnVoiceConfirmOpen").focus();
+        }
+        function hideVoiceConfirm(){
+          $("voiceConfirm").classList.add("hidden");
+          // 焦点在弹窗里时关掉弹窗，焦点回到开始按钮，不丢到页面外
+          if ($("voiceConfirm").contains(document.activeElement)){
+            var s = $("btnStart");
+            if (s) s.focus();
+          }
+        }
+
+        // 指纹里带上在线音色：换音色后旧音频作废，按新音色重新生成
+        function ttsSig(list){
+          return getFishVoice() + "\u0002" + list.map(function(s){ return s.text; }).join("\u0001");
+        }
+        function ttsCounts(){
+          var c = { ready: 0, failed: 0, settled: 0, total: ttsEntries.length };
+          ttsEntries.forEach(function(e){
+            if (e.status === "ready"){ c.ready++; c.settled++; }
+            else if (e.status === "failed"){ c.failed++; c.settled++; }
+          });
+          return c;
+        }
+        function notifyTtsWaiters(){
+          var w = ttsWaiters;
+          ttsWaiters = [];
+          w.forEach(function(r){ r(); });
+        }
+        function waitTtsChange(){
+          return new Promise(function(resolve){ ttsWaiters.push(resolve); });
+        }
+        function updateTtsUI(){
+          var total = sentences.length;
+          var btn = $("btnDownloadMp3");
+          if (btn) btn.disabled = !total || ttsDownloadPreparing;
+          var el = $("ttsStatus"), stage = $("ttsStage");
+          if (!total){
+            if (el){ el.textContent = ""; el.className = "tts-status hidden"; }
+            if (stage) stage.textContent = "";
+            return;
+          }
+          var matched = ttsSignature === ttsSig(sentences);
+          var c = matched ? ttsCounts()
+                          : { ready: 0, failed: 0, settled: 0, total: total };
+          if (stage){
+            stage.textContent = (settings.autoTts || c.ready > 0 || ttsDownloadPreparing)
+              ? "已生成 " + c.ready + " / " + total + " 句" : "";
+          }
+          if (!el) return;
+          var msg, kind;
+          if (ttsDownloadPreparing){
+            msg = "正在准备下载 " + c.ready + " / " + total + " 句…";
+            kind = "busy";
+          } else if (ttsMessageOverride){
+            msg = ttsMessageOverride;
+            kind = ttsMessageKind || "busy";
+          } else if (ttsUnavailable && matched){
+            msg = "在线语音暂时不可用，已改用本机语音朗读";
+            kind = "err";
+          } else if (!settings.autoTts){
+            msg = c.ready > 0
+              ? "自动生成已关闭，轮播时将用本机语音朗读（已生成 " + c.ready + " / " +
+                total + " 句，可下载整篇语音）。"
+              : "自动生成已关闭，轮播时将用本机语音逐句朗读。";
+            kind = "busy";
+          } else if (matched && c.settled >= total){
+            msg = c.failed > 0
+              ? "语音已生成完毕（" + c.failed + " 句生成失败，播放时将用本机语音朗读）"
+              : "语音已生成完毕";
+            kind = c.failed > 0 ? "busy" : "ok";
+          } else {
+            msg = "正在生成语音 " + c.ready + " / " + total + " 句";
+            kind = "busy";
+          }
+          el.textContent = msg;
+          el.className = "tts-status " + kind;
+        }
+        function clearTtsQueue(){
+          ttsQueue.forEach(function(i){
+            if (ttsEntries[i]) ttsEntries[i].queued = false;
+          });
+          ttsQueue = [];
+        }
+        function abortTtsRequests(){
+          Object.keys(ttsControllers).forEach(function(k){
+            try { ttsControllers[k].abort(); } catch(e){}
+          });
+          ttsControllers = {};
+        }
+        // 文本换了：旧音频全部作废（释放内存里的 blob），重新生成
+        function resetTtsCache(sig, list){
+          ttsRunId++;
+          abortTtsRequests();
+          ttsActive = 0;
+          clearTtsQueue();
+          ttsEntries.forEach(function(e){
+            if (e.url) try { URL.revokeObjectURL(e.url); } catch(err){}
+          });
+          ttsEntries = list.map(function(s){
+            return { text: s.text, status: "pending", blob: null, url: "", queued: false };
+          });
+          ttsSignature = sig;
+          ttsUnavailable = false;
+          ttsFailStreak = 0;
+          ttsPrimed = false;
+          ttsMessageOverride = "";
+          ttsMessageKind = "";
+          notifyTtsWaiters();
+        }
+        function syncTtsWithSentences(){
+          var sig = ttsSig(sentences);
+          if (sig !== ttsSignature) resetTtsCache(sig, sentences);
+          updateTtsUI();
+          if (sentences.length && settings.autoTts) scheduleTtsGeneration();
+        }
+        function scheduleTtsGeneration(){
+          // 粘贴后稍等一下再生成，避免打字过程中反复作废重来
+          clearTimeout(ttsDebounce);
+          ttsDebounce = setTimeout(function(){
+            ensureTtsGeneration({});
+          }, 700);
+        }
+        function enqueueTtsPending(){
+          ttsEntries.forEach(function(e, i){
+            if (e.status === "pending" && !e.queued){
+              e.queued = true;
+              ttsQueue.push(i);
+            }
+          });
+        }
+        // 轮播中优先生成后面的句，边播边生成
+        function prioritizeTts(from){
+          var n = ttsEntries.length;
+          if (!n || ttsQueue.length < 2) return;
+          ttsQueue.sort(function(a, b){
+            return ((a - from + n) % n) - ((b - from + n) % n);
+          });
+        }
+        function ensureTtsGeneration(opts){
+          opts = opts || {};
+          if (!sentences.length){ updateTtsUI(); return; }
+          var sig = ttsSig(sentences);
+          if (sig !== ttsSignature) resetTtsCache(sig, sentences);
+          if (!settings.autoTts && !opts.force && !ttsDownloadPreparing){
+            updateTtsUI();
+            return;
+          }
+          if (opts.retryFailed){
+            ttsEntries.forEach(function(e){
+              if (e.status === "failed") e.status = "pending";
+            });
+            ttsUnavailable = false;
+            ttsFailStreak = 0;
+          }
+          if (ttsUnavailable){ updateTtsUI(); return; }
+          var hasWork = ttsEntries.some(function(e){ return e.status === "pending"; });
+          if (hasWork && !ttsDownloadPreparing){
+            ttsMessageOverride = "";
+            ttsMessageKind = "";
+          }
+          enqueueTtsPending();
+          if (opts.priorityFrom != null) prioritizeTts(opts.priorityFrom);
+          pumpTts();
+          updateTtsUI();
+        }
+        // 打开页面恢复进度时，先按保存的文本预生成，点继续就能直接播
+        function primeTtsGeneration(list){
+          if (!list.length) return;
+          var sig = ttsSig(list);
+          if (sig !== ttsSignature) resetTtsCache(sig, list);
+          ttsPrimed = true;
+          enqueueTtsPending();
+          pumpTts();
+        }
+        function stopTtsGeneration(){
+          ttsRunId++;
+          abortTtsRequests();
+          ttsActive = 0;
+          clearTtsQueue();
+          ttsEntries.forEach(function(e){
+            if (e.status === "loading") e.status = "pending";
+          });
+          ttsPrimed = false;
+          notifyTtsWaiters();
+          updateTtsUI();
+        }
+        function pumpTts(){
+          if (ttsUnavailable) return;
+          if (!settings.autoTts && !ttsDownloadPreparing && !ttsPrimed) return;
+          while (ttsActive < 2 && ttsQueue.length){
+            var i = ttsQueue.shift();
+            var entry = ttsEntries[i];
+            if (!entry) continue;
+            entry.queued = false;
+            if (entry.status !== "pending") continue;
+            fetchTtsSentence(i);
+          }
+        }
+        function fetchTtsChunk(text, controller){
+          if (!window.fetch) return Promise.reject(new Error("no fetch"));
+          if (!TTS_ENDPOINT) return Promise.reject(new Error("no tts endpoint"));
+          return fetch(TTS_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: text, voice: getFishVoice() }),
+            signal: controller ? controller.signal : undefined
+          }).then(function(res){
+            if (!res.ok){
+              var err = new Error("tts status " + res.status);
+              err.status = res.status;
+              throw err;
+            }
+            return res.blob();
+          }).then(function(blob){
+            if (!blob || !blob.size) throw new Error("empty audio");
+            if (blob.type && blob.type.indexOf("audio") < 0 &&
+                blob.type.indexOf("octet-stream") < 0){
+              throw new Error("not audio: " + blob.type);
+            }
+            return blob;
+          });
+        }
+        function fetchTtsSentence(i){
+          var entry = ttsEntries[i];
+          var runId = ttsRunId;
+          entry.status = "loading";
+          ttsActive++;
+          var controller = null;
+          try { controller = new AbortController(); } catch(e){}
+          if (controller) ttsControllers[i] = controller;
+          var timeout = setTimeout(function(){
+            if (controller) try { controller.abort(); } catch(e){}
+          }, 30000);
+          var chunks = [];
+          for (var p = 0; p < entry.text.length; p += 800){
+            chunks.push(entry.text.slice(p, p + 800));
+          }
+          if (!chunks.length) chunks.push(entry.text);
+          var blobs = [];
+          var chain = Promise.resolve();
+          chunks.forEach(function(chunk){
+            chain = chain.then(function(){
+              return fetchTtsChunk(chunk, controller);
+            }).then(function(blob){ blobs.push(blob); });
+          });
+          chain.then(function(){
+            if (runId !== ttsRunId) return;
+            entry.blob = blobs.length === 1 ? blobs[0]
+              : new Blob(blobs, { type: "audio/mpeg" });
+            entry.url = URL.createObjectURL(entry.blob);
+            entry.status = "ready";
+            ttsFailStreak = 0;
+          }).catch(function(err){
+            if (runId !== ttsRunId) return;
+            // 429 只是接口限流（整篇 93 句后台批量生成会撞上限），不是断网：
+            // 3 秒后重新排队，不计入连续失败，不触发整篇停掉的保护
+            if (err && err.status === 429){
+              entry.status = "pending";
+              setTimeout(function(){
+                if (runId !== ttsRunId) return;
+                if (entry.status !== "pending") return;
+                ttsQueue.push(i);
+                entry.queued = true;
+                pumpTts();
+              }, 3000);
+              return;
+            }
+            entry.status = "failed";
+            ttsFailStreak++;
+            // 连续失败或已断网：判定整篇不可用，停掉队列，
+            // 还没生成的句直接标记回退本机语音，不再逐句重试拖时间
+            if (ttsFailStreak >= 3 || navigator.onLine === false){
+              ttsUnavailable = true;
+              clearTtsQueue();
+              ttsEntries.forEach(function(e){
+                if (e.status === "pending") e.status = "failed";
+              });
+            }
+          }).then(function(){
+            clearTimeout(timeout);
+            if (runId !== ttsRunId) return;
+            delete ttsControllers[i];
+            ttsActive--;
+            pumpTts();
+            updateTtsUI();
+            notifyTtsWaiters();
+          });
+        }
+        window.addEventListener("offline", function(){
+          if (!ttsEntries.length) return;
+          var c = ttsCounts();
+          if (c.settled >= c.total) return;
+          ttsUnavailable = true;
+          ttsRunId++;
+          abortTtsRequests();
+          ttsActive = 0;
+          clearTtsQueue();
+          ttsEntries.forEach(function(e){
+            if (e.status === "pending" || e.status === "loading") e.status = "failed";
+          });
+          updateTtsUI();
+          notifyTtsWaiters();
+        });
+        window.addEventListener("online", function(){
+          if (ttsUnavailable && sentences.length && settings.autoTts){
+            ensureTtsGeneration({ retryFailed: true });
+          }
+        });
+
+        /* ---------- 下载整篇语音（各句 mp3 按顺序拼接） ---------- */
+        function downloadWholeMp3(){
+          if (!sentences.length || ttsDownloadPreparing) return;
+          var sig = ttsSig(sentences);
+          if (sig !== ttsSignature) resetTtsCache(sig, sentences);
+          var total = sentences.length;
+          ttsDownloadPreparing = true;
+          ttsMessageOverride = "";
+          ttsMessageKind = "";
+          updateTtsUI();
+          // 还没生成的（包括之前失败的）先补生成完，进度显示在编辑区
+          ensureTtsGeneration({ force: true, retryFailed: true });
+          (function step(){
+            if (sig !== ttsSignature){
+              ttsDownloadPreparing = false;
+              ttsMessageOverride = "文本已变化，下载已取消。";
+              ttsMessageKind = "err";
+              updateTtsUI();
+              return;
+            }
+            var c = ttsCounts();
+            updateTtsUI();
+            if (c.settled < total){
+              waitTtsChange().then(step);
+              return;
+            }
+            var blobs = [];
+            ttsEntries.forEach(function(e){
+              if (e.status === "ready" && e.blob) blobs.push(e.blob);
+            });
+            ttsDownloadPreparing = false;
+            if (!blobs.length){
+              ttsMessageOverride = "在线语音暂时不可用，已改用本机语音朗读";
+              ttsMessageKind = "err";
+              updateTtsUI();
+              return;
+            }
+            var merged = new Blob(blobs, { type: "audio/mpeg" });
+            var url = URL.createObjectURL(merged);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "抄写整篇语音.mp3";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function(){
+              try { URL.revokeObjectURL(url); } catch(e){}
+            }, 30000);
+            var skipped = total - blobs.length;
+            ttsMessageOverride = skipped > 0
+              ? "整篇语音已下载，跳过了 " + skipped + " 句生成失败的句子。"
+              : "整篇语音已下载，断网也能听。";
+            ttsMessageKind = skipped > 0 ? "busy" : "ok";
+            updateTtsUI();
+          })();
+        }
+
+        /* ---------- 朗读播放：优先已生成的在线音频，否则本机语音 ---------- */
+        function speakLocal(done, token, repeats){
+          if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance){
+            markVoiceFailure(token);
+            done();
+            return;
+          }
+          if (ttsAudio) try { ttsAudio.pause(); } catch(e){}
+          readingMode = "local";
+          setVoiceStatus("reading");
+          try { window.speechSynthesis.cancel(); } catch(e){}
+          var left = repeats;
+          // 本机语音也出不了声：舞台上明确提示，不静默跳过这一句的朗读
+          function fail(){
+            if (token !== readToken) return;
+            markVoiceFailure(token);
+            done();
+          }
+          function once(){
+            if (token !== readToken) return;
+            if (left-- <= 0){ readingMode = null; done(); return; }
+            var chars = sentences[idx].chars;
+            var expectedMs = Math.max(600, chars / (4 * settings.voiceRate) * 1000);
+            // speak 后极短时间内就 onend，判定为没真正出声
+            // （内置浏览器常见：不报错、立刻结束）。阈值按句长缩放，
+            // 真朗读一遍远超这个时长，不会误判短句。
+            var quickMs = Math.min(600, Math.max(200, expectedMs * 0.25));
+            var startedAt = Date.now();
+            var settled = false;
+            var watchdog = null;
+            function clearWatchdog(){
+              if (watchdog) clearTimeout(watchdog);
+              watchdog = null;
+            }
+            function armWatchdog(delay){
+              clearWatchdog();
+              watchdog = setTimeout(function(){
+                if (settled || token !== readToken) return;
+                if (state === "paused"){ armWatchdog(1000); return; }
+                settled = true;
+                try { window.speechSynthesis.cancel(); } catch(e){}
+                fail();
+              }, delay);
+            }
+            var u = new SpeechSynthesisUtterance(sentences[idx].text);
+            u.lang = "zh-CN";
+            u.rate = settings.voiceRate;
+            var v = voices.filter(function(x){ return x.voiceURI === settings.voiceURI; })[0];
+            if (v) u.voice = v;
+            u.onend = function(){
+              if (settled || token !== readToken) return;
+              settled = true;
+              clearWatchdog();
+              if (Date.now() - startedAt < quickMs){ fail(); return; }
+              voiceFailure = false;
+              setVoiceStatus("reading");
+              once();
+            };
+            u.onerror = function(){
+              if (settled || token !== readToken) return;
+              settled = true;
+              clearWatchdog();
+              fail();
+            };
+            try {
+              window.speechSynthesis.speak(u);
+            } catch(e){
+              if (!settled){ settled = true; fail(); }
+              return;
+            }
+            // 朗读卡住不结束时也别把舞台晾在「朗读中」：超时按出声失败提示
+            // 最长等 15 秒；句本身预计读更久时放宽到预计时长+3 秒，避免误判慢速长句
+            armWatchdog(Math.min(expectedMs * 2.5 + 5000, Math.max(15000, expectedMs + 3000)));
+          }
+          once();
+        }
+        function playOnlineAudio(done, token, repeats, entry){
+          if (!ttsAudio){ speakLocal(done, token, repeats); return; }
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          readingMode = "online";
+          setVoiceStatus("reading");
+          var left = repeats;
+          function once(){
+            if (token !== readToken) return;
+            if (left-- <= 0){ readingMode = null; done(); return; }
+            var fellBack = false;
+            function fallback(){
+              if (fellBack || token !== readToken) return;
+              fellBack = true;
+              speakLocal(done, token, left + 1);
+            }
+            try {
+              ttsAudio.pause();
+              if (ttsAudio.src !== entry.url) ttsAudio.src = entry.url;
+              ttsAudio.currentTime = 0;
+              // 朗读语速对在线音频同样生效：用播放倍速实现
+              ttsAudio.playbackRate = settings.voiceRate;
+              ttsAudio.preservesPitch = true;
+              ttsAudio.webkitPreservesPitch = true;
+              ttsAudio.onended = function(){
+                if (token !== readToken) return;
+                voiceFailure = false;
+                setVoiceStatus("reading");
+                once();
+              };
+              ttsAudio.onerror = function(){
+                if (token !== readToken) return;
+                if (state !== "playing"){ readingMode = "failed"; return; }
+                fallback();
+              };
+              var p = ttsAudio.play();
+              if (p && p.catch) p.catch(function(){
+                if (token !== readToken || state !== "playing") return;
+                fallback();
+              });
+            } catch(e){
+              fallback();
+            }
+          }
+          once();
+        }
+        function speakSentence(done){
+          var token = ++readToken;
+          if (!settings.voice){ setVoiceStatus(); done(); return; }
+          // 新一句重新尝试出声：先清掉上一句的失败提示，显示朗读中；
+          // 这句再失败会重新把提示亮出来
+          voiceFailure = false;
+          setVoiceStatus("reading");
+          var finished = false;
+          function finishOnce(){
+            if (finished) return;
+            finished = true;
+            done();
+          }
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          if (ttsAudio) try { ttsAudio.pause(); } catch(e){}
+          // 当前句在线音频还没生成好：先等它（最多 8 秒），不要立刻回退本机语音——
+          // 安卓平板常没有中文语音，本机回退会直接失败报“不让出声”，
+          // 其实在线音频再等一两秒就好了；等不到或生成失败再回退。
+          if (settings.autoTts){
+            ensureTtsGeneration({ priorityFrom: idx });
+          }
+          var entry = (settings.autoTts && ttsSignature === ttsSig(sentences))
+            ? ttsEntries[idx] : null;
+          var waitStart = Date.now();
+          function readBody(){
+            if (token !== readToken) return;
+            if (entry && entry.status === "ready" && entry.url){
+              playOnlineAudio(finishOnce, token, settings.repeat, entry);
+            } else if (entry && (entry.status === "loading" || entry.status === "pending")){
+              if (Date.now() - waitStart > 8000){
+                speakLocal(finishOnce, token, settings.repeat);
+                return;
+              }
+              // 等下一次生成状态变化再看这句好了没；1.5 秒兜底再查一次，
+              // 免得没状态变化时一直干等。暂停/换句会让 token 失效，等待自动停。
+              var settled = false;
+              function retry(){
+                if (settled || token !== readToken) return;
+                settled = true;
+                readBody();
+              }
+              waitTtsChange().then(retry);
+              setTimeout(retry, 1500);
+            } else {
+              speakLocal(finishOnce, token, settings.repeat);
+            }
+          }
+          readBody();
+        }
+        function stopSpeaking(){
+          readToken++;
+          readingMode = null;
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          if (ttsAudio) try {
+            ttsAudio.onended = null;
+            ttsAudio.onerror = null;
+            ttsAudio.pause();
+          } catch(e){}
+        }
+
+        /* ---------- 提示音 ---------- */
+        // 普通换句一声，换到新段落连响两声（第二声更高），低着头也能分辨
+        function beep(isParaChange){
+          if (!settings.beep) return;
+          playBeepTone(beepAudio880, 880);
+          if (isParaChange){
+            setTimeout(function(){
+              if (settings.beep) playBeepTone(beepAudio1320, 1320);
+            }, 240);
+          }
+        }
+        function playBeepTone(el, freq){
+          try{
+            if (!el) return;
+            if (!el.src) el.src = getBeepAudioUrl(freq);
+            if (!el.src) return;
+            el.currentTime = 0;
+            var p = el.play();
+            if (p && p.catch) p.catch(function(){});
+          }catch(e){}
+        }
+        /* ---------- 播放 ---------- */
+        function requestWake(){
+          try{
+            if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function(w){ wakeLock = w; }).catch(function(){});
+          }catch(e){}
+        }
+        function releaseWake(){
+          try{ if (wakeLock) wakeLock.release(); }catch(e){}
+          wakeLock = null;
+        }
+
+        /* ---------- 整篇文档舞台 ---------- */
+        // 按原文段落建 DOM：段与段之间空行（段落 margin），段首空两格
+        // （text-indent:2em）。每句一个 span，文本用 textContent 写入。
+        function buildDoc(){
+          var body = $("docBody");
+          body.innerHTML = "";
+          docNodes = [];
+          docPrevIdx = -1;
+          // 新一轮轮播重新定位：清掉上一轮的已滚标记和未执行的滚动
+          docScrolledIdx = -1;
+          docScrollPendingIdx = -1;
+          if (docScrollRafId) cancelAnimationFrame(docScrollRafId);
+          docScrollRafId = 0;
+          clearTimeout(docScrollRetry);
+          docScrollRetry = null;
+          body.style.fontSize =
+            "calc(clamp(19px,2.4vw,24px) * " + settings.fontScale + ")";
+          var paraEl = null, lastPara = 0, prevText = "";
+          sentences.forEach(function(s){
+            if (s.para !== lastPara){
+              paraEl = document.createElement("p");
+              paraEl.className = "doc-para";
+              body.appendChild(paraEl);
+              lastPara = s.para;
+              prevText = "";
+            }
+            // 英文句间补一个空格，中文标点后不加
+            if (prevText && /[A-Za-z0-9.!?]$/.test(prevText) &&
+                /^[A-Za-z0-9]/.test(s.text)){
+              paraEl.appendChild(document.createTextNode(" "));
+            }
+            var span = document.createElement("span");
+            span.className = "doc-sent d5";
+            span.textContent = s.text;
+            span._docDist = 5;
+            paraEl.appendChild(span);
+            docNodes.push(span);
+            prevText = s.text;
+          });
+          applyDocHighlight();
+        }
+        function setDocDist(i){
+          var node = docNodes[i];
+          if (!node) return;
+          // 距离封顶 5：5 档即最远的虚化（透明度 0.3），再远也保持这个程度
+          var d = Math.min(Math.abs(i - idx), 5);
+          if (node._docDist === d) return;
+          node._docDist = d;
+          node.className = "doc-sent " + (d === 0 ? "cur" : "d" + d);
+          if (d === 0) node.setAttribute("aria-current", "true");
+          else node.removeAttribute("aria-current");
+        }
+        // 只更新旧、新当前句附近窗口内的节点；大跨度跳转（点预览句）才全量刷。
+        // 距离没变的节点直接跳过，长文换句也只动十几个 class。
+        function applyDocHighlight(){
+          if (!docNodes.length) return;
+          var lo, hi;
+          if (docPrevIdx < 0 || Math.abs(docPrevIdx - idx) > 16){
+            lo = 0; hi = docNodes.length - 1;
+          } else {
+            lo = Math.max(0, Math.min(docPrevIdx, idx) - 8);
+            hi = Math.min(docNodes.length - 1, Math.max(docPrevIdx, idx) + 8);
+          }
+          for (var i = lo; i <= hi; i++) setDocDist(i);
+          docPrevIdx = idx;
+        }
+        // 把当前句滚到文档容器中间附近，每句只滚一次：已滚过或已排队等
+        // rAF 的同一句重复触发直接跳过（开始时定位后 playCurrent 又调一次、
+        // 朗读→书写切换、重读本句等都不再重复滚）。量位置和滚动都放进
+        // requestAnimationFrame，等本帧布局稳定后再量、再平滑滚动。
+        // 用户刚手动滑过 2 秒内不自动滚，到点后若还是这一句再补滚这一次；
+        // force（开始 / 点预览句 / 上下句按钮）不受这个限制。
+        // instant 用于开始时直接定位（仍等 rAF 量准位置，只是不做平滑动画），
+        // 避免长距离平滑滚动。
+        function scrollCurrentToCenter(force, instant){
+          if (state !== "playing" && state !== "paused") return;
+          var sc = $("docScroll"), node = docNodes[idx];
+          if (!sc || !node || $("stageMid").classList.contains("hidden")) return;
+          if (docScrolledIdx === idx || docScrollPendingIdx === idx) return;
+          clearTimeout(docScrollRetry);
+          docScrollRetry = null;
+          var wait = 2000 - (Date.now() - lastManualScrollAt);
+          if (!force && wait > 0){
+            var retryIdx = idx;
+            docScrollRetry = setTimeout(function(){
+              docScrollRetry = null;
+              if (idx === retryIdx) scrollCurrentToCenter(false, false);
+            }, wait + 60);
+            return;
+          }
+          // 句号已变时取消上一句还没执行的滚动，只滚最新这一句
+          if (docScrollRafId) cancelAnimationFrame(docScrollRafId);
+          var targetIdx = idx;
+          docScrollPendingIdx = targetIdx;
+          docScrollRafId = requestAnimationFrame(function(){
+            docScrollRafId = 0;
+            if (docScrollPendingIdx === targetIdx) docScrollPendingIdx = -1;
+            if (idx !== targetIdx) return;
+            if (state !== "playing" && state !== "paused") return;
+            if ($("stageMid").classList.contains("hidden")) return;
+            var scRect = sc.getBoundingClientRect();
+            var nRect = node.getBoundingClientRect();
+            if (!scRect.height) return;
+            var target;
+            if (nRect.height > scRect.height * 0.8){
+              // 当前句比容器还高：对齐到容器上方附近，从头看
+              target = sc.scrollTop + (nRect.top - scRect.top) - scRect.height * 0.12;
+            } else {
+              target = sc.scrollTop + (nRect.top - scRect.top) -
+                (scRect.height - nRect.height) / 2;
+            }
+            target = Math.max(0, Math.min(target, sc.scrollHeight - sc.clientHeight));
+            // 量完位置即算这一句滚过了（已居中不用动也算），同句不再重复触发
+            docScrolledIdx = targetIdx;
+            var dist = Math.abs(target - sc.scrollTop);
+            if (dist < 2) return;
+            var reduced = window.matchMedia &&
+              window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            var smooth = !instant && !reduced && dist < scRect.height * 1.6;
+            programmaticScrollUntil = Date.now() + (smooth ? 1200 : 250);
+            try { sc.scrollTo({ top: target, behavior: smooth ? "smooth" : "auto" }); }
+            catch(e){ sc.scrollTop = target; }
+          });
+        }
+        // 手动滑动检测：触摸拖动 / 滚轮直接记时间；scroll 事件里排除
+        // 程序自动滚动（含换句高亮引起的布局滚动），其余算手动。
+        (function bindDocManualScroll(){
+          var sc = $("docScroll");
+          if (!sc) return;
+          function mark(){ lastManualScrollAt = Date.now(); }
+          sc.addEventListener("touchmove", mark, { passive: true });
+          sc.addEventListener("wheel", mark, { passive: true });
+          sc.addEventListener("keydown", function(e){
+            if (["PageUp", "PageDown", "Home", "End"].indexOf(e.key) >= 0) mark();
+          });
+          sc.addEventListener("scroll", function(){
+            if (Date.now() > programmaticScrollUntil) mark();
+          }, { passive: true });
+        })();
+
+        function renderStage(forceScroll){
+          var s = sentences[idx];
+          $("metaIdx").textContent = idx + 1;
+          $("metaTotal").textContent = sentences.length;
+          $("progBar").style.width = ((idx) / sentences.length * 100) + "%";
+          $("paraInfo").textContent = "第 " + s.para + " 段 · 段内第 " + s.paraSentence +
+            " 句（本段共 " + s.paraTotal + " 句 · 全文共 " + s.paraCount + " 段）";
+          var isNewPara = isNewParaSentence(s);
+          var isLastButNotFinal = s.isParaLast && idx < sentences.length - 1;
+          var alert = $("paraAlert");
+          alert.classList.toggle("hidden", !(isNewPara || isLastButNotFinal));
+          alert.classList.toggle("last", !isNewPara && isLastButNotFinal);
+          alert.textContent =
+            isNewPara && s.isParaLast && idx < sentences.length - 1
+              ? "↩ 新段落，另起一行 · 本段只有这一句，下一句换段"
+            : isNewPara ? "↩ 新段落，另起一行"
+            : isLastButNotFinal ? "本段最后一句，下一句换段" : "";
+          // 当前句红色高亮、上下文按距离虚化，并滚到容器中间；
+          // 先给程序滚动留个窗口，换句高亮引起的布局滚动别误判成手动滑动
+          programmaticScrollUntil = Math.max(programmaticScrollUntil, Date.now() + 500);
+          applyDocHighlight();
+          scrollCurrentToCenter(!!forceScroll, false);
+          var leftSec = 0;
+          for (var i = idx; i < sentences.length; i++){
+            leftSec += writeSeconds(sentences[i]) + readSeconds(sentences[i]) +
+              paraPauseSeconds(sentences[i]);
+          }
+          $("metaLeft").textContent = "还剩约 " + fmtDur(leftSec);
+          updateVoiceToggleUI();
+          updateAdaptiveUI();
+          updateTtsUI();
+          if (state === "playing" || state === "paused") persist("copying");
+        }
+        function setPhase(p){
+          phase = p;
+          $("metaPhase").textContent =
+            state === "paused" ? "已暂停" :
+            p === "reading" ? "🔊 朗读中，听好这一句" :
+            p === "paraPause" ? "↩ 新段落，另起一行 · 准备中" : "✍️ 书写中";
+          var bar = $("countBar");
+          if (bar && bar.parentElement){
+            bar.parentElement.classList.toggle("para-pause", p === "paraPause");
+          }
+          setVoiceStatus();
+        }
+
+        function startWriting(){
+          if (state !== "playing") return;
+          pendingParaPause = false;
+          setPhase("writing");
+          // 书写计时从这里开始，之前的语音朗读时间不算
+          writingStartedAt = Date.now();
+          sampleValid = !!settings.adaptive && settings.timing === "perChar" &&
+            sentences[idx].chars >= 5 && !suppressNextSample;
+          suppressNextSample = false;
+          totalMs = writeSeconds(sentences[idx]) * 1000;
+          remainingMs = totalMs;
+          deadline = Date.now() + remainingMs;
+          tick();
+        }
+
+        // 换到新段落第一句：书写倒计时开始前先多停 3 秒，让用户另起一行。
+        // 这 3 秒不算书写时间，自适应速度采样从 startWriting 才开始记。
+        function startParaPause(){
+          if (state !== "playing") return;
+          pendingParaPause = false;
+          discardSampleAttempt();
+          setPhase("paraPause");
+          totalMs = remainingMs = 3000;
+          deadline = Date.now() + remainingMs;
+          $("countNum").textContent = "3";
+          $("countBar").style.width = "100%";
+          tick();
+        }
+        function beginWritingFlow(){
+          if (state !== "playing") return;
+          if (pendingParaPause) startParaPause();
+          else startWriting();
+        }
+
+        function playCurrent(forceScroll){
+          // 新一句的书写还没开始；suppressNextSample 留给这一句，
+          // 在 startWriting 时消费（上一句回到的句子不采样）
+          discardSampleAttempt();
+          pendingParaPause = isNewParaSentence(sentences[idx]);
+          renderStage(forceScroll);
+          if (settings.voice){
+            // 朗读阶段不用倒计时：停掉上一句的计时器，免得它每 100ms 空转
+            clearInterval(timer);
+            setPhase("reading");
+            $("countNum").textContent = "♪";
+            $("countBar").style.width = "100%";
+            speakSentence(function(){
+              if (state === "playing") beginWritingFlow();
+            });
+          } else {
+            beginWritingFlow();
+          }
+        }
+
+        function tick(){
+          clearInterval(timer);
+          timer = setInterval(function(){
+            if (state !== "playing" ||
+                (phase !== "writing" && phase !== "paraPause")) return;
+            remainingMs = deadline - Date.now();
+            if (remainingMs <= 0){
+              clearInterval(timer);
+              if (phase === "paraPause") startWriting();
+              else next(true);
+              return;
+            }
+            $("countNum").textContent = Math.ceil(remainingMs / 1000);
+            $("countBar").style.width = Math.max(0, remainingMs / totalMs * 100) + "%";
+          }, 100);
+          if (phase === "writing" || phase === "paraPause"){
+            $("countNum").textContent = Math.ceil(remainingMs / 1000);
+            $("countBar").style.width =
+              Math.max(0, Math.min(100, remainingMs / totalMs * 100)) + "%";
+          }
+        }
+
+        function startAt(n, resume){
+          if (!sentences.length) return;
+          // 恢复进度时这一句可能已经抄了一半，不拿它采样
+          suppressNextSample = !!resume;
+          voiceFailure = false;
+          idx = Math.max(0, Math.min(n, sentences.length - 1));
+          if (!resume) checked = sentences.map(function(){ return false; });
+          $("resumeBanner").classList.add("hidden");
+          state = "playing";
+          document.body.classList.add("playing");
+          $("stageMid").classList.remove("hidden");
+          $("checkMid").classList.add("hidden");
+          $("stageControls").classList.remove("hidden");
+          $("btnPause").textContent = "暂停";
+          window.scrollTo(0, 0);
+          // 整篇文档重新排版并直接定位到当前句（点预览句跳过来也一样高亮居中）
+          lastManualScrollAt = 0;
+          buildDoc();
+          scrollCurrentToCenter(true, true);
+          requestWake();
+          // 开始轮播时确保整篇语音在生成（之前失败的句再试一次），
+          // 当前句还没生成好就先用本机语音读，不等它
+          if (settings.autoTts){
+            ensureTtsGeneration({ retryFailed: true, priorityFrom: idx });
+          }
+          playCurrent(true);
+        }
+
+        /* ---------- 抄完核对 ---------- */
+        function updateCheckProgress(){
+          var doneCount = checked.filter(Boolean).length;
+          var allDone = sentences.length > 0 && doneCount === sentences.length;
+          $("checkProgressText").textContent = allDone
+            ? "核对完成 🎉 已核对 " + doneCount + " / " + sentences.length + " 句"
+            : "已核对 " + doneCount + " / " + sentences.length + " 句";
+          $("checkProgressText").classList.toggle("done", allDone);
+          $("checkProgBar").style.width =
+            (sentences.length ? doneCount / sentences.length * 100 : 0) + "%";
+          $("checkComplete").classList.toggle("hidden", !allDone);
+        }
+        function renderCheck(){
+          if (checked.length !== sentences.length){
+            checked = sentences.map(function(_, i){ return !!checked[i]; });
+          }
+          var html = "";
+          sentences.forEach(function(s, i){
+            html += '<li data-i="' + i + '"' + (checked[i] ? ' class="done"' : "") + '>' +
+              '<span class="no">' + (i + 1) + '</span>' +
+              '<span class="tx"></span>' +
+              '<label class="check-lab"><input type="checkbox" data-i="' + i + '"' +
+              (checked[i] ? " checked" : "") + ' />已核对无误</label></li>';
+          });
+          $("checkList").innerHTML = html;
+          var lis = $("checkList").children;
+          for (var i = 0; i < lis.length; i++){
+            lis[i].querySelector(".tx").textContent = sentences[i].text;
+          }
+          updateCheckProgress();
+        }
+        function enterCheck(){
+          state = "done";
+          pendingParaPause = false;
+          clearTimeout(docScrollRetry); docScrollRetry = null;
+          clearInterval(timer);
+          stopSpeaking();
+          releaseWake();
+          $("resumeBanner").classList.add("hidden");
+          document.body.classList.add("playing");
+          $("progBar").style.width = "100%";
+          $("metaIdx").textContent = sentences.length;
+          $("metaTotal").textContent = sentences.length;
+          $("metaPhase").textContent = "核对中";
+          $("metaLeft").textContent = "";
+          $("stageMid").classList.add("hidden");
+          $("stageControls").classList.add("hidden");
+          $("checkMid").classList.remove("hidden");
+          $("doneInfo").textContent = "一共 " + sentences.length + " 句、" +
+            totalChars() + " 字，全部轮播完了。";
+          renderCheck();
+          persist("check");
+          $("checkMid").scrollTop = 0;
+          window.scrollTo(0, 0);
+        }
+
+        function finish(){
+          enterCheck();
+          if (settings.voice && "speechSynthesis" in window){
+            var u = new SpeechSynthesisUtterance("抄完了，一共" + sentences.length + "句。");
+            u.lang = "zh-CN"; u.rate = settings.voiceRate;
+            window.speechSynthesis.speak(u);
+          }
+        }
+
+        function next(auto){
+          // 只有主动点「下一句」（含键盘 →）或倒计时自然走完才采样；
+          // 朗读阶段点下一句时 sampleValid 还没打开，不会误采
+          collectSample();
+          suppressNextSample = false;
+          stopSpeaking();
+          if (idx >= sentences.length - 1){ finish(); return; }
+          idx++;
+          // 手动点「下一句」、键盘 →、倒计时自动换句、暂停状态下换句，
+          // 只要切到了下一句就响（新段落连响两声）；上一句不响
+          beep(isNewParaSentence(sentences[idx]));
+          if (state === "paused"){
+            pendingParaPause = isNewParaSentence(sentences[idx]);
+            // 暂停中换句：书写起点清零，恢复时按新句重新计时、重新采样，
+            // 不拿上一句的旧起点算这句的用时
+            writingStartedAt = 0;
+            renderStage(true); setPhase("writing");
+            totalMs = remainingMs = writeSeconds(sentences[idx]) * 1000;
+            $("countNum").textContent = pendingParaPause
+              ? "3" : Math.ceil(remainingMs / 1000);
+            $("countBar").style.width = "100%";
+            return;
+          }
+          state = "playing";
+          $("btnPause").textContent = "暂停";
+          playCurrent(!auto); // 自动换句时若用户刚手动滑过，先不打架
+        }
+
+        function prev(){
+          // 上一句不采样：当前句丢弃，回到的那句已经抄过，也不采样
+          discardSampleAttempt();
+          suppressNextSample = true;
+          stopSpeaking();
+          if (idx > 0) idx--;
+          if (state === "paused"){
+            pendingParaPause = isNewParaSentence(sentences[idx]);
+            // 同 next()：暂停中换句后书写起点清零，恢复时重新计时
+            writingStartedAt = 0;
+            renderStage(true); setPhase("writing");
+            totalMs = remainingMs = writeSeconds(sentences[idx]) * 1000;
+            $("countNum").textContent = pendingParaPause
+              ? "3" : Math.ceil(remainingMs / 1000);
+            $("countBar").style.width = "100%";
+            return;
+          }
+          state = "playing";
+          $("btnPause").textContent = "暂停";
+          playCurrent(true);
+        }
+
+        function togglePause(){
+          if (state === "playing"){
+            state = "paused";
+            if (phase === "writing" || phase === "paraPause"){
+              remainingMs = Math.max(0, deadline - Date.now());
+              // 暂停过的这句不采样（休息时间不算写字慢）；
+              // writingStartedAt 保留，用来区分「还没开始写」
+              if (phase === "writing") sampleValid = false;
+            }
+            if (phase === "reading" && readingMode === "online" && ttsAudio){
+              try { ttsAudio.pause(); } catch(e){}
+            } else if ("speechSynthesis" in window && window.speechSynthesis.speaking){
+              window.speechSynthesis.pause();
+            }
+            $("btnPause").textContent = "继续";
+            setPhase(phase);
+            persist("copying");
+          } else if (state === "paused"){
+            state = "playing";
+            $("btnPause").textContent = "暂停";
+            setPhase(phase);
+            if (phase === "reading" && readingMode === "online" && ttsAudio && !ttsAudio.ended){
+              var token = readToken;
+              var p = null;
+              try { p = ttsAudio.play(); } catch(e){}
+              if (p && p.catch) p.catch(function(){
+                if (token === readToken && state === "playing" && phase === "reading"){
+                  playCurrent(true);
+                }
+              });
+            } else if (phase === "reading" && readingMode === "local" &&
+                       "speechSynthesis" in window && window.speechSynthesis.paused){
+              window.speechSynthesis.resume();
+            } else if (phase === "paraPause"){
+              deadline = Date.now() + remainingMs;
+              tick();
+            } else if (phase === "writing"){
+              if (!writingStartedAt && pendingParaPause){
+                // 暂停状态下换到的新段落第一句，恢复时先多停 3 秒换行
+                startParaPause();
+              } else {
+                if (!writingStartedAt){
+                  // 暂停状态下换到的新句，书写从恢复这一刻才开始
+                  writingStartedAt = Date.now();
+                  sampleValid = !!settings.adaptive && settings.timing === "perChar" &&
+                    sentences[idx].chars >= 5 && !suppressNextSample;
+                  suppressNextSample = false;
+                }
+                deadline = Date.now() + remainingMs;
+                tick();
+              }
+            } else {
+              playCurrent(true);
+            }
+          }
+        }
+        function exitStage(){
+          // 退出前把进度存好：抄写中存当前句，核对中存打勾状态，刷新后都能接着来
+          var exitedPhase = null;
+          if (state === "done"){ persist("done"); exitedPhase = "done"; }
+          else if (state === "playing" || state === "paused"){
+            persist("copying"); exitedPhase = "copying";
+          }
+          state = "editing";
+          pendingParaPause = false;
+          clearTimeout(docScrollRetry); docScrollRetry = null;
+          discardSampleAttempt();
+          suppressNextSample = false;
+          clearInterval(timer);
+          stopSpeaking();
+          releaseWake();
+          document.body.classList.remove("playing");
+          $("checkMid").classList.add("hidden");
+          refresh();
+          // 同一会话里退出回编辑页也要立刻给继续入口，不能只靠刷新页面时
+          // restoreOnLoad 显示横幅——否则再点「开始轮播」就从第 1 句重来，
+          // 刚存的进度没有入口。refresh() 不动横幅，所以放在它之后亮出来；
+          // 还没抄过（停在第 1 句、已抄 0 字）就不显示，核对中退出同理，
+          // 点「继续核对」回到核对页，打勾状态不丢。
+          if (exitedPhase && savedState && savedState.phase === exitedPhase &&
+              savedState.text === $("input").value &&
+              (savedState.idx > 0 || savedState.copiedChars > 0)){
+            showResumeBanner(savedState);
+          }
+        }
+
+        /* ---------- 导入文档（只在本地解析，不上传） ---------- */
+        var MAMMOTH_SRC = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js";
+        var PDFJS_SRC = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        var PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        var scriptCache = {};
+        function loadScript(src, libName){
+          if (scriptCache[src]) return scriptCache[src];
+          scriptCache[src] = new Promise(function(resolve, reject){
+            var s = document.createElement("script");
+            s.src = src;
+            s.onload = function(){ resolve(); };
+            s.onerror = function(){
+              delete scriptCache[src];
+              var e = new Error("load failed");
+              e.userMessage = "解析库（" + libName + "）加载失败，可能是网络不通。文件没有上传，请联网后重试；.txt / .md 不需要联网。";
+              reject(e);
+            };
+            document.head.appendChild(s);
+          });
+          return scriptCache[src];
+        }
+        function importStatus(msg, kind){
+          var el = $("importStatus");
+          el.textContent = msg || "";
+          el.className = "import-status" + (msg ? " " + (kind || "") : " hidden");
+        }
+        function readArrayBuffer(file){
+          if (file.arrayBuffer) return file.arrayBuffer();
+          return new Promise(function(resolve, reject){
+            var r = new FileReader();
+            r.onload = function(){ resolve(r.result); };
+            r.onerror = function(){ reject(r.error || new Error("read failed")); };
+            r.readAsArrayBuffer(file);
+          });
+        }
+        function userError(msg){
+          var e = new Error(msg);
+          e.userMessage = msg;
+          return e;
+        }
+        function decodeTextFile(buf){
+          try {
+            return new TextDecoder("utf-8", { fatal: true }).decode(buf);
+          } catch(e){
+            // 中文 txt 常见 GBK 编码，UTF-8 解不开就按 GB18030 读
+            try { return new TextDecoder("gb18030").decode(buf); }
+            catch(e2){ return new TextDecoder("utf-8").decode(buf); }
+          }
+        }
+        function extractDocx(file){
+          return loadScript(MAMMOTH_SRC, "mammoth.js").then(function(){
+            if (!window.mammoth) throw userError("docx 解析库加载异常，请刷新页面后重试。");
+            return readArrayBuffer(file);
+          }).then(function(buf){
+            return window.mammoth.extractRawText({ arrayBuffer: buf });
+          }).then(function(result){
+            return (result && result.value) || "";
+          }).catch(function(err){
+            if (err && err.userMessage) throw err;
+            throw userError("这个 .docx 解析失败，文件可能已损坏，或者其实是老版 .doc 改了后缀。请在 Word / WPS 里另存为 .docx 后再导入。");
+          });
+        }
+        function extractPdf(file, onProgress){
+          return loadScript(PDFJS_SRC, "pdf.js").then(function(){
+            if (!window.pdfjsLib) throw userError("pdf 解析库加载异常，请刷新页面后重试。");
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+            return readArrayBuffer(file);
+          }).then(function(buf){
+            return window.pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+          }).then(function(pdf){
+            var pages = [];
+            var chain = Promise.resolve();
+            var total = pdf.numPages;
+            for (var p = 1; p <= total; p++){
+              (function(pageNo){
+                chain = chain.then(function(){
+                  onProgress(pageNo, total);
+                  return pdf.getPage(pageNo);
+                }).then(function(page){
+                  return page.getTextContent();
+                }).then(function(tc){
+                  var lines = [], line = "";
+                  tc.items.forEach(function(item){
+                    if (typeof item.str !== "string") return;
+                    if (line && /[A-Za-z0-9]$/.test(line) && /^[A-Za-z0-9]/.test(item.str)) line += " ";
+                    line += item.str;
+                    if (item.hasEOL){ lines.push(line); line = ""; }
+                  });
+                  if (line) lines.push(line);
+                  pages.push(lines.join("\n"));
+                });
+              })(p);
+            }
+            return chain.then(function(){ return pages.join("\n\n"); });
+          }).catch(function(err){
+            if (err && err.userMessage) throw err;
+            if (err && err.name === "PasswordException"){
+              throw userError("这个 PDF 有密码保护，读不了。请先去掉密码再导入。");
+            }
+            if (err && err.name === "InvalidPDFException"){
+              throw userError("这个文件不是有效的 PDF，或者文件已损坏，无法导入。");
+            }
+            throw userError("这个 PDF 解析失败" + (err && err.message ? "（" + err.message + "）" : "") + "，请换个文件试试。");
+          });
+        }
+        function handleImportFile(file){
+          var name = file.name || "未命名文件";
+          var m = /\.([^.]+)$/.exec(name);
+          var ext = m ? m[1].toLowerCase() : "";
+          var btn = $("btnImport");
+          function fail(msg){
+            importStatus("导入失败：" + msg, "err");
+            btn.disabled = false;
+            btn.textContent = "导入文档";
+          }
+          if (["txt", "md", "docx", "pdf"].indexOf(ext) < 0){
+            fail(ext === "doc"
+              ? "老版 .doc 格式不支持，请在 Word / WPS 里另存为 .docx 后再导入。"
+              : "不支持「" + (ext ? "." + ext : "无后缀") + "」格式，只支持 .txt / .md / .docx / .pdf。");
+            return;
+          }
+          if (file.size > 30 * 1024 * 1024){
+            fail("文件太大了（超过 30 MB），手机上解析容易卡死，请拆小一点再导入。");
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = "正在读取…";
+          importStatus("正在解析「" + name + "」…", "busy");
+          var work;
+          if (ext === "txt" || ext === "md"){
+            work = readArrayBuffer(file).then(decodeTextFile).catch(function(err){
+              if (err && err.userMessage) throw err;
+              throw userError("这个文本文件读取失败，文件可能已损坏。");
+            });
+          } else if (ext === "docx"){
+            work = extractDocx(file);
+          } else {
+            work = extractPdf(file, function(pageNo, total){
+              importStatus("正在解析「" + name + "」，提取第 " + pageNo + " / " + total + " 页…", "busy");
+            });
+          }
+          work.then(function(text){
+            text = (text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")
+              .replace(/\n{3,}/g, "\n\n").trim();
+            if (!text){
+              throw userError(ext === "pdf"
+                ? "这个 PDF 里没提取到文字，可能是扫描图片版（没有文字层），没法直接抄。可以先用 OCR 工具转成文字再粘贴进来。"
+                : "这个文件里没有可读的文字内容，没有导入。");
+            }
+            // 导入的是新文本，旧进度作废，按原来的流程切分
+            clearSaved();
+            checked = [];
+            $("input").value = text;
+            refresh();
+            // 导入完成立即在后台生成整篇语音，不等防抖
+            if (settings.autoTts) ensureTtsGeneration({ priorityFrom: 0 });
+            var chars = text.replace(/\s/g, "").length;
+            importStatus("已导入「" + name + "」，共 " + chars + " 字，切成 " +
+              sentences.length + " 句、" +
+              (sentences.length ? sentences[0].paraCount : 0) +
+              " 段。检查一下没问题，就可以点「开始轮播」。", "ok");
+            btn.disabled = false;
+            btn.textContent = "导入文档";
+          }).catch(function(err){
+            fail((err && err.userMessage) || ("解析出错" + (err && err.message ? "（" + err.message + "）" : "") + "，请换个文件试试。"));
+          });
+        }
+        $("btnImport").addEventListener("click", function(){ $("fileImport").click(); });
+        $("fileImport").addEventListener("change", function(){
+          var file = $("fileImport").files && $("fileImport").files[0];
+          $("fileImport").value = ""; // 清空以便同一个文件能再次导入
+          if (file) handleImportFile(file);
+        });
+
+        /* ---------- 控件绑定 ---------- */
+        function segBind(id, key, after){
+          $(id).addEventListener("click", function(e){
+            var b = e.target.closest("button"); if (!b) return;
+            var btns = $(id).querySelectorAll("button");
+            for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i] === b);
+            var v = b.getAttribute("data-v");
+            settings[key] = isNaN(+v) || v === "" ? v : (key === "repeat" ? +v : v);
+            if (after) after();
+            onSettingChanged(key);
+            refresh();
+          });
+        }
+        segBind("segSplit", "split");
+        segBind("segRepeat", "repeat");
+        segBind("segTiming", "timing", function(){
+          $("fieldPerChar").classList.toggle("hidden", settings.timing !== "perChar");
+          $("fieldFixed").classList.toggle("hidden", settings.timing !== "fixed");
+          updateAdaptiveUI();
+        });
+
+        function rangeBind(id, key, labelId, fmt, after){
+          $(id).addEventListener("input", function(){
+            settings[key] = +$(id).value;
+            $(labelId).textContent = fmt(settings[key]);
+            if (after) after();
+            onSettingChanged(key);
+            refresh();
+          });
+        }
+        rangeBind("maxChars", "maxChars", "maxCharsVal", function(v){ return v + " 字"; });
+        rangeBind("secPerChar", "secPerChar", "secPerCharVal",
+          function(v){ return v.toFixed(1) + " 秒/字"; },
+          function(){
+            // 还没开始学习时，滑杆就是自适应起点，跟着同步；
+            // 已经学过之后拖滑杆只改手动速度（关掉自适应后生效），
+            // 不重置已学习的速度——只有重新开始 / 关开关才重置
+            if (settings.adaptive &&
+                !(+settings.adaptiveSamples > 0)){
+              settings.adaptiveSecPerChar = clampSpeed(settings.secPerChar);
+            }
+            saveAdaptiveStore();
+            updateAdaptiveUI();
+          });
+        rangeBind("fixedSec", "fixedSec", "fixedSecVal", function(v){ return v + " 秒"; });
+        rangeBind("gapSec", "gapSec", "gapSecVal", function(v){ return v + " 秒"; });
+        rangeBind("voiceRate", "voiceRate", "voiceRateVal", function(v){
+          return v < 0.95 ? "慢 " + v.toFixed(1) + "×" : v > 1.05 ? "快 " + v.toFixed(1) + "×" : "正常";
+        });
+        rangeBind("fontScale", "fontScale", "fontScaleVal", function(v){
+          return v < 0.95 ? "小" : v > 1.05 ? "大 " + v.toFixed(2).replace(/0$/, "") + "×" : "标准";
+        });
+
+        function switchBind(id, key, after){
+          $(id).addEventListener("click", function(){
+            settings[key] = !settings[key];
+            $(id).setAttribute("aria-checked", settings[key] ? "true" : "false");
+            if (after) after();
+            onSettingChanged(key);
+            refresh();
+          });
+        }
+        switchBind("swVoice", "voice", function(){
+          $("voiceOpts").classList.toggle("hidden", !settings.voice);
+          if (settings.voice && !("speechSynthesis" in window)){
+            $("voiceNote").textContent = "这个浏览器不支持语音播报，换个浏览器试试。";
+          }
+          loadVoices();
+          updateVoiceToggleUI();
+        });
+        switchBind("swAutoTts", "autoTts", function(){
+          if (settings.autoTts){
+            // 打开：立即开始生成，之前失败的句再试一次
+            ensureTtsGeneration({ retryFailed: true });
+          } else if (!ttsDownloadPreparing){
+            // 关掉：停掉后台生成，轮播回到本机语音逐句朗读
+            // （已生成的音频留着，下载整篇时还能用）
+            stopTtsGeneration();
+          }
+        });
+        switchBind("swBeep", "beep");
+        switchBind("swAdaptive", "adaptive", function(){
+          // 关掉：恢复手动滑杆速度、停止采样，并重置学习结果；
+          // 重新打开：从手动速度开始重新学习
+          settings.adaptiveSecPerChar = clampSpeed(settings.secPerChar);
+          settings.adaptiveSamples = 0;
+          saveAdaptiveStore();
+          updateAdaptiveUI();
+        });
+        $("voiceSel").addEventListener("change", function(){
+          settings.voiceURI = $("voiceSel").value;
+          onSettingChanged("voiceURI");
+        });
+        $("fishVoiceSel").addEventListener("change", function(){
+          settings.fishVoice = $("fishVoiceSel").value;
+          onSettingChanged("fishVoice");
+          // 音色换了：旧音频作废，从当前句优先按新音色重新生成；
+          // 正在播的这句播完旧音色，下一句起用新音色
+          syncTtsWithSentences();
+          if (sentences.length && settings.autoTts){
+            ensureTtsGeneration({ retryFailed: true, priorityFrom: idx });
+          }
+        });
+
+        $("input").addEventListener("input", function(){
+          // 换了新文本，旧进度作废
+          if (savedState && $("input").value !== savedState.text) clearSaved();
+          importStatus("");
+          refresh();
+        });
+        $("btnClear").addEventListener("click", function(){
+          clearSaved();
+          importStatus("");
+          $("input").value = ""; refresh(); $("input").focus();
+        });
+        $("btnSample").addEventListener("click", function(){
+          clearSaved();
+          importStatus("");
+          $("input").value =
+            "抄写长文的时候，最怕的不是字多，而是抬头找行。眼睛刚离开纸面，回来就不知道写到哪一句了，只能从头对，越对越烦。\n\n" +
+            "把文本一句一句轮播出来，每句停留的时间按字数算好，写完一句自动换下一句。如果再打开语音播报，先听一遍再落笔，头都不用抬，听着声音就能一笔一画写下去。\n\n" +
+            "写得慢就把每字秒数调大，写得快就调小，节奏完全由自己掌握。换到新段落时，它还会提醒你另起一行。";
+          refresh();
+          if (settings.autoTts) ensureTtsGeneration({ priorityFrom: 0 });
+        });
+        $("btnStart").addEventListener("click", function(){ requestStart(0, false); });
+        // 语音确认弹窗：两个按钮的点击都是用户手势，解锁必须在这里同步做
+        $("btnVoiceConfirmOpen").addEventListener("click", function(){
+          var p = pendingStart;
+          pendingStart = null;
+          hideVoiceConfirm();
+          if (!p) return;
+          setVoiceSetting(true);
+          unlockAudioForPlayback(p.n);
+          startAt(p.n, p.resume);
+        });
+        $("btnVoiceConfirmSilent").addEventListener("click", function(){
+          var p = pendingStart;
+          pendingStart = null;
+          hideVoiceConfirm();
+          if (!p) return;
+          // 不朗读也解锁提示音元素，换句「叮」声不受浏览器拦截
+          primeBeepAudio();
+          startAt(p.n, p.resume);
+        });
+        $("voiceConfirm").addEventListener("click", function(e){
+          if (e.target === $("voiceConfirm")){
+            pendingStart = null;
+            hideVoiceConfirm();
+          }
+        });
+        $("voiceConfirm").addEventListener("keydown", function(e){
+          if (e.key === "Escape"){
+            pendingStart = null;
+            hideVoiceConfirm();
+          } else if (e.key === "Tab"){
+            // 焦点只在两个按钮之间循环
+            var first = $("btnVoiceConfirmOpen"), last = $("btnVoiceConfirmSilent");
+            if (e.shiftKey && document.activeElement === first){
+              e.preventDefault(); last.focus();
+            } else if (!e.shiftKey && document.activeElement === last){
+              e.preventDefault(); first.focus();
+            }
+          }
+        });
+        $("btnDownloadMp3").addEventListener("click", downloadWholeMp3);
+
+        /* ---------- PWA：安装到桌面 + 离线外壳 ---------- */
+        var deferredInstallPrompt = null;
+        window.addEventListener("beforeinstallprompt", function(e){
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          var b = $("btnInstallApp");
+          if (b) b.classList.remove("hidden");
+        });
+        window.addEventListener("appinstalled", function(){
+          deferredInstallPrompt = null;
+          var b = $("btnInstallApp");
+          if (b) b.classList.add("hidden");
+        });
+        var btnInstall = $("btnInstallApp");
+        if (btnInstall){
+          btnInstall.addEventListener("click", function(){
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            if (deferredInstallPrompt.userChoice){
+              deferredInstallPrompt.userChoice.then(function(){
+                deferredInstallPrompt = null;
+                btnInstall.classList.add("hidden");
+              }).catch(function(){});
+            }
+          });
+        }
+        // iOS 没有安装事件：符合条件的直接给文字提示；
+        // 安卓提示只在安卓非独立模式下显示（iPhone、桌面、已安装都不显示，
+        // 之前是无条件显示，iPhone 上也会看到“安卓手机”）
+        (function(){
+          var ua = navigator.userAgent || "";
+          // iPadOS 默认用桌面版 UA：平台是 MacIntel 但带触摸点的是 iPad
+          var isiOS = (/iPad|iPhone|iPod/.test(ua) ||
+            (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) &&
+            !window.MSStream;
+          var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+          var hint = $("installIosHint");
+          if (hint && isiOS && !standalone) hint.classList.remove("hidden");
+          var tip = $("androidTip");
+          if (tip && (!/Android/.test(ua) || standalone)) tip.classList.add("hidden");
+        })();
+        // 注册 Service Worker（失败也不影响页面本身）
+        if ("serviceWorker" in navigator){
+          window.addEventListener("load", function(){
+            try {
+              navigator.serviceWorker.register("/sw.js").catch(function(){});
+            } catch(e){}
+          });
+        }
+
+        /* ---------- 进度恢复 / 核对打勾 ---------- */
+        $("btnResume").addEventListener("click", function(){
+          if (!savedState) return;
+          var s = savedState;
+          applySavedToEditor(s);
+          // 横幅等真正开始（startAt / enterCheck）时再隐藏：
+          // 语音确认弹窗被取消时，继续入口还留着
+          if (s.phase === "done" || s.phase === "check") enterCheck();
+          else requestStart(s.idx, true);
+        });
+        $("btnRestart").addEventListener("click", function(){
+          if (!savedState) return;
+          var s = savedState;
+          clearSaved();
+          checked = [];
+          // 文本和设置留在编辑区，点「开始轮播」即可从头抄
+          applySavedToEditor(s);
+          // 「重新开始」是少数会重置自适应速度的入口之一
+          resetAdaptiveSpeed();
+          checked = sentences.map(function(){ return false; });
+          window.scrollTo(0, 0);
+          $("btnStart").focus();
+        });
+        $("checkList").addEventListener("change", function(e){
+          var box = e.target.closest("input[type=checkbox]");
+          if (!box) return;
+          var i = +box.getAttribute("data-i");
+          checked[i] = box.checked;
+          var li = box.closest("li");
+          if (li) li.classList.toggle("done", box.checked);
+          updateCheckProgress();
+          persist("check");
+        });
+        $("btnRecheck").addEventListener("click", function(){
+          checked = sentences.map(function(){ return false; });
+          renderCheck();
+          persist("check");
+          $("checkMid").scrollTop = 0;
+          window.scrollTo(0, 0);
+        });
+
+        $("btnPause").addEventListener("click", function(){
+          // 恢复播放也是手势：先同步解锁，再继续朗读 / 计时
+          if (state === "paused" && settings.voice && phase !== "reading"){
+            unlockAudioForPlayback(idx);
+          }
+          togglePause();
+        });
+        $("btnNext").addEventListener("click", function(){
+          if (state !== "playing" && state !== "paused") return;
+          if (state === "playing" && settings.voice){
+            unlockAudioForPlayback(Math.min(idx + 1, sentences.length - 1));
+          }
+          next(false);
+        });
+        $("btnPrev").addEventListener("click", function(){
+          if (state !== "playing" && state !== "paused") return;
+          if (state === "playing" && settings.voice){
+            unlockAudioForPlayback(Math.max(idx - 1, 0));
+          }
+          prev();
+        });
+        // 舞台喇叭：播到一半也能开关语音，状态同步到设置页开关并保存
+        $("btnVoiceToggle").addEventListener("click", function(){
+          if (!settings.voice){
+            voiceFailure = false;
+            setVoiceSetting(true);
+            unlockAudioForPlayback(idx);
+            if (state === "playing"){
+              // 恢复朗读：重读当前句，读完再重新开始书写计时
+              if (writingStartedAt) suppressNextSample = true;
+              clearInterval(timer);
+              playCurrent(true);
+            } else if (state === "paused"){
+              // 暂停中先打开，点「继续」时朗读当前句
+              if (writingStartedAt) suppressNextSample = true;
+              discardSampleAttempt();
+              phase = "reading";
+              readingMode = null;
+              $("countNum").textContent = "♪";
+              $("countBar").style.width = "100%";
+              setPhase("reading");
+              updateVoiceToggleUI();
+              persist("copying");
+            } else {
+              updateVoiceToggleUI();
+            }
+          } else {
+            var wasReading = phase === "reading";
+            stopSpeaking();
+            setVoiceSetting(false);
+            if (state === "playing" && wasReading){
+              // 朗读中静音：不等读完；新段落第一句照样先多停 3 秒换行
+              beginWritingFlow();
+            } else if (state === "paused" && wasReading){
+              phase = "writing";
+              pendingParaPause = isNewParaSentence(sentences[idx]);
+              totalMs = remainingMs = writeSeconds(sentences[idx]) * 1000;
+              $("countNum").textContent = pendingParaPause
+                ? "3" : Math.ceil(remainingMs / 1000);
+              $("countBar").style.width = "100%";
+              setPhase("writing");
+              updateVoiceToggleUI();
+              persist("copying");
+            } else {
+              updateVoiceToggleUI();
+              if (state === "playing" || state === "paused") persist("copying");
+            }
+          }
+        });
+        $("btnExit").addEventListener("click", exitStage);
+        $("btnBackEdit").addEventListener("click", exitStage);
+        $("btnAgain").addEventListener("click", function(){ requestStart(0, false); });
+        $("btnPlus").addEventListener("click", function(){
+          if (phase !== "writing") return;
+          // 点了 +5 秒的这句不采样
+          sampleValid = false;
+          totalMs += 5000; remainingMs += 5000;
+          if (state === "playing") deadline += 5000;
+          $("countNum").textContent = Math.ceil(remainingMs / 1000);
+        });
+        $("btnReread").addEventListener("click", function(){
+          if (!settings.voice) return;
+          unlockAudioForPlayback(idx);
+          // 已经写了一部分又重读，这句的用时不准，不采样
+          if (writingStartedAt) suppressNextSample = true;
+          clearInterval(timer);
+          state = "playing";
+          $("btnPause").textContent = "暂停";
+          playCurrent(true);
+        });
+
+        document.addEventListener("keydown", function(e){
+          if (!document.body.classList.contains("playing")) return;
+          if (e.key === "Escape"){ exitStage(); return; }
+          if (state !== "playing" && state !== "paused") return;
+          if (e.code === "Space"){ e.preventDefault(); togglePause(); }
+          else if (e.key === "ArrowRight") next(false);
+          else if (e.key === "ArrowLeft") prev();
+        });
+        document.addEventListener("visibilitychange", function(){
+          if (document.hidden){
+            if (state === "playing") togglePause();
+          } else if (state === "playing"){
+            // 切后台会释放屏幕常亮，切回来重新申请，免得抄一半黑屏
+            requestWake();
+          }
+        });
+        window.addEventListener("pagehide", function(){
+          if (state === "done") persist("check");
+          else if (state === "playing" || state === "paused") persist("copying");
+        });
+
+        /* ---------- 意见反馈 ---------- */
+        $("fbMessage").addEventListener("input", function(){
+          $("fbCount").textContent = $("fbMessage").value.length;
+        });
+        $("fbForm").addEventListener("submit", function(e){
+          e.preventDefault();
+          var name = $("fbName").value.trim();
+          var message = $("fbMessage").value.trim();
+          var status = $("fbStatus");
+          if (!message){
+            status.textContent = "请先写一下反馈内容";
+            status.className = "fb-status err";
+            $("fbMessage").focus();
+            return;
+          }
+          if (message.length > 2000) message = message.slice(0, 2000);
+          if (!FEEDBACK_ENDPOINT){
+            status.textContent = "反馈未配置：部署时请在页面顶部填好 FEEDBACK_BASE";
+            status.className = "fb-status err";
+            return;
+          }
+          var btn = $("fbSubmit");
+          btn.disabled = true;
+          btn.textContent = "提交中…";
+          status.textContent = "";
+          status.className = "fb-status";
+          fetch(FEEDBACK_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: name,
+              message: message,
+              ua: navigator.userAgent,
+              at: new Date().toISOString()
+            })
+          }).then(function(res){
+            if (!res.ok) throw new Error("bad status " + res.status);
+            status.textContent = "已收到，谢谢";
+            status.className = "fb-status ok";
+            $("fbName").value = "";
+            $("fbMessage").value = "";
+            $("fbCount").textContent = "0";
+          }).catch(function(){
+            status.textContent = "提交失败，请重试";
+            status.className = "fb-status err";
+          }).then(function(){
+            btn.disabled = false;
+            btn.textContent = "提交反馈";
+          });
+        });
+
+        // 打开页面先恢复自适应速度（刷新不丢、换新文本也不清），
+        // 再刷新编辑区；有进度时下面的恢复逻辑会再叠加进度里的设置
+        applyAdaptiveStore(loadAdaptiveStore());
+        normalizeAdaptiveSettings(settings);
+        syncControls();
+        refresh();
+
+        /* ---------- 打开页面时恢复进度 ---------- */
+        (function restoreOnLoad(){
+          var s = loadSaved();
+          if (!s) return;
+          // 用保存时的设置切分，校验句数 / 句号还对得上
+          var keepSettings = settings;
+          settings = Object.assign({}, DEFAULT_SETTINGS, s.settings);
+          var test = splitText(s.text);
+          settings = keepSettings;
+          if (!test.length){ clearSaved(); return; }
+          s.total = test.length;
+          s.idx = Math.max(0, Math.min(+s.idx || 0, test.length - 1));
+          s.copiedChars = 0;
+          for (var i = 0; i < s.idx; i++) s.copiedChars += test[i].chars;
+          if (!Array.isArray(s.checked)) s.checked = [];
+          savedState = s;
+          // 音频只缓存在内存里，刷新后按保存的文本重新在后台生成
+          if (s.settings.autoTts !== false) primeTtsGeneration(test);
+          if (s.phase === "check"){
+            // 刷新前正在核对，直接回到核对页，打勾状态不丢
+            applySavedToEditor(s);
+            enterCheck();
+          } else {
+            showResumeBanner(s);
+          }
+        })();
+      })();
+    </script>
+  </body>
+</html>

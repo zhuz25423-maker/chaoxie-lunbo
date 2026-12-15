@@ -1,0 +1,5 @@
+# 本地密钥与个人数据，绝不进仓库
+token.txt
+seen-ids.txt
+*.muse-github-snapshot-sync.json
+.DS_Store
