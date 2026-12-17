@@ -12,8 +12,8 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="抄写助手" />
-    <title>抄写轮播助手</title>
+    <meta name="apple-mobile-web-app-title" content="笔耕" />
+    <title>笔耕</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
@@ -47,10 +47,10 @@
 
       /* ---------- 页头 ---------- */
       .page-head{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
-      .brand-mark{flex:0 0 auto;width:46px;height:46px;border-radius:13px;background:#b3271e;color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC","Songti SC",serif;font-size:26px;font-weight:900;line-height:1}
+      .brand-mark{flex:0 0 auto;width:46px;height:46px;border-radius:13px;display:block}
       .brand-text h1{font-size:21px;margin:0;font-weight:900;letter-spacing:.02em}
       .brand-text p{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
-      @media (max-width:560px){.brand-mark{width:40px;height:40px;font-size:22px}.brand-text h1{font-size:18px}}
+      @media (max-width:560px){.brand-mark{width:40px;height:40px}.brand-text h1{font-size:18px}}
       .head-spacer{flex:1}
       .pig-real{flex:0 0 auto;width:60px;height:60px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
       .gh-link{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none}
@@ -126,6 +126,15 @@
       .set-label + .switchrow{border-top:0}
       .switchrow .lab{font-size:14.5px;font-weight:700}
       .switchrow .desc{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.55}
+      .beta-tag{display:inline-block;font-size:11px;padding:2px 6px;margin-left:6px;border:1px solid currentColor;border-radius:9px;opacity:.7;vertical-align:1px;font-weight:400}
+      /* 语音播报折叠：整组语音设置收进一个默认合上的 details，标题行显示开关状态 */
+      .fold-voice{margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+      .fold-voice>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--muted)}
+      .fold-voice>summary::-webkit-details-marker{display:none}
+      .fold-voice .fold-right{display:flex;align-items:center;gap:6px;letter-spacing:0;font-weight:700}
+      .fold-voice .fold-arrow{display:inline-block;transition:transform .18s}
+      .fold-voice[open ] .fold-arrow{transform:rotate(90deg)}
+      .fold-voice>summary + .switchrow{border-top:0}
       .switch{position:relative;flex:0 0 auto;width:56px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--track);padding:0}
       .switch::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .18s}
       .switch[aria-checked="true"]{background:var(--good);border-color:var(--good)}
@@ -278,6 +287,32 @@
       .modal-actions{display:flex;gap:10px;flex-wrap:wrap}
       .modal-actions .btn{flex:1 1 160px;min-height:52px}
       .modal-actions .btn.primary{font-size:16px;padding:12px 18px}
+      /* ---------- 打赏 ---------- */
+      .donate-btn{position:relative;flex:0 0 auto;background:none;border:0;padding:0;cursor:pointer}
+      .donate-btn .pig-real{width:60px;height:60px}
+      .donate-badge{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 4px;border-radius:999px;background:#e03131;color:#fff;font-size:12px;font-weight:900;line-height:20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+      @media (max-width:560px){.donate-btn .pig-real{width:52px;height:52px}}
+      .donate-card{max-height:calc(100vh - 40px);overflow-y:auto;position:relative;padding:18px;background-color:var(--panel);background-image:linear-gradient(rgba(255,255,255,.86),rgba(255,255,255,.86)),url("https://cdn.jsdelivr.net/gh/zhuz25423-maker/chaoxie-lunbo@main/assets/donate-pig.jpg");background-size:cover;background-position:center}
+      .donate-close{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+      .donate-card h3{font-size:19px;margin:0 0 4px}
+      .donate-sub{color:var(--muted);font-size:14px;font-weight:400;line-height:1.6;margin:0 0 12px}
+      .donate-pig-wrap{width:140px;height:140px;margin:0 auto 12px;border-radius:18px;overflow:hidden}
+      .donate-pig-wrap img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 15%}
+      .donate-tabs{display:flex;gap:8px;margin:0 0 12px}
+      .donate-tab{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:16px;font-weight:700;cursor:pointer}
+      .donate-tab.on[data-m="wechat"]{border-color:#07c160;color:#07c160}
+      .donate-tab.on[data-m="alipay"]{border-color:#1677ff;color:#1677ff}
+      .donate-qr-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+      .donate-qr-wrap img{display:block;width:190px;height:190px;background:#fff;border-radius:12px}
+      .donate-qr-empty{color:var(--muted);font-size:14px;font-weight:400;text-align:center;padding:40px 0}
+      .donate-hint{color:var(--muted);font-size:14px;font-weight:400;text-align:center;margin:8px 0 12px}
+      .donate-msg{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+      .donate-msg input{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px}
+      .donate-thanks{text-align:center;padding:8px 0 4px}
+      .donate-thanks img{width:120px;height:120px;object-fit:cover;border-radius:16px}
+      .donate-thanks-big{font-size:22px !important;margin:0 0 6px}
+      .donate-thanks p{font-size:15px;font-weight:400;color:var(--muted)}
+      .donate-thanks-status{font-size:13px}
       .stage-controls{
         flex:0 0 auto;
         max-width:1080px;width:100%;margin:0 auto;padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));
@@ -288,9 +323,6 @@
       .ctl.main{background:var(--accent);border-color:var(--accent);color:#fff;min-width:150px;font-size:18px}
       @media (prefers-color-scheme: dark){.ctl.main{color:#1c0f0a}}
       .ctl.small{min-height:46px;font-size:14px;padding:8px 16px;color:var(--muted)}
-      .donebox{text-align:center;padding:20px}
-      .donebox .big{font-family:"Noto Serif SC",serif;font-size:clamp(34px,7vw,56px);font-weight:900;margin:0 0 10px}
-      .donebox p{color:var(--muted);line-height:1.8;margin:0 0 22px}
       /* ---------- 进度恢复提示 ---------- */
       .resume-banner{
         display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;
@@ -351,16 +383,17 @@
     <!-- ============ 编辑视图 ============ -->
     <div id="editor" class="wrap">
       <header class="page-head">
-        <span class="brand-mark" aria-hidden="true">抄</span>
+        <img class="brand-mark" src="https://cdn.jsdelivr.net/gh/zhuz25423-maker/chaoxie-lunbo@main/assets/seal-brand-192.png" alt="">
         <div class="brand-text">
-          <h1>抄写轮播助手</h1>
-          <p>整篇按原文段落轮播，低头抄写不用抬头找行</p>
+          <h1>笔耕</h1>
+          <p>整篇按原文段落轮播，当前句红色加粗居中，抬头一眼找到抄到哪</p>
         </div>
         <span class="head-spacer" aria-hidden="true"></span>
-        <img class="pig-real" src="data:image/webp;base64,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" alt="猪正义" title="猪正义" />
+        <button class="donate-btn" id="btnDonate" type="button" aria-label="打赏支持"><img class="pig-real" id="headPig" src="https://cdn.jsdelivr.net/gh/zhuz25423-maker/chaoxie-lunbo@main/assets/avatar-pig-192.webp" alt="猪正义" title="猪正义" />
+        <span class="donate-badge" aria-hidden="true">赏</span></button>
         <a class="gh-link" href="https://github.com/zhuz25423-maker/chaoxie-lunbo" target="_blank" rel="noopener" aria-label="GitHub 仓库"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
       </header>
-      <p class="lead">把要抄的长文粘贴进来，轮播时<b>整篇文档按原文段落排版显示</b>，当前要抄的那句<b>红色加粗标记</b>，周围的上下文自动虚化，页面会自动滚动让当前句待在中间；每句停留的时间按字数自动算、可以调。打开<b>语音播报</b>后先读一遍再开始计时，低着头听着写就行。换到新段落时会明确提示<b>另起一行</b>。</p>
+      <p class="lead">把要抄的长文粘贴进来，轮播时<b>整篇文档按原文段落排版显示</b>，当前要抄的那句<b>红色加粗标记</b>，周围的上下文自动虚化，页面会自动滚动让当前句待在中间；每句停留的时间按字数自动算、可以调。打开<b>语音播报（测试版）</b>后先读一遍再开始计时，低着头听着写就行。换到新段落时会明确提示<b>另起一行</b>。</p>
 
       <div class="topline">
         <div class="android-tip" id="androidTip">安卓设备：用浏览器打开本页，点菜单→添加到主屏幕，即可像 App 一样使用。</div>
@@ -411,11 +444,11 @@
           <div class="field">
             <div class="flabel"><span>切分方式</span></div>
             <div class="seg" id="segSplit">
+              <button data-v="visual">按界面行</button>
               <button data-v="clause">按分句</button>
               <button data-v="sentence" class="on">按整句</button>
-              <button data-v="line">按行 / 段</button>
             </div>
-            <div class="sub">长句抄起来容易丢字就选「按分句」，在逗号处也切开。文本里换一行或空一行就是新段落，轮播时会提示另起一行。</div>
+            <div class="sub">按界面行是按屏幕上实际换的行推进，字号或窗口变了会重新分行；长句抄起来容易丢字就选「按分句」，在逗号处也切开。文本里换一行或空一行就是新段落，轮播时会提示另起一行。</div>
           </div>
 
           <div class="field">
@@ -458,12 +491,12 @@
             <div class="sub">每句写完后额外留的喘气时间。换到新段落时还会自动多停 3 秒，让你另起一行。</div>
           </div>
 
-          <div class="set-label">语 音</div>
-
-          <div class="switchrow">
-            <div>
-              <div class="lab">语音播报</div>
-              <div class="desc">每句先读出来，读完才开始书写计时，听着写不用抬头。</div>
+          <details class="fold-voice">
+            <summary><span>语音播报<span class="beta-tag">Beta</span></span><span class="fold-right"><span id="voiceFoldState">已关</span><span class="fold-arrow">▸</span></span></summary>
+            <div class="switchrow">
+              <div>
+                <div class="lab">开启语音播报</div>
+              <div class="desc">每句先读出来，读完才开始书写计时，听着写不用抬头。测试版：只听不看容易忘记字形，建议边听边看。</div>
             </div>
             <button class="switch" id="swVoice" role="switch" aria-checked="false" aria-label="语音播报"></button>
           </div>
@@ -501,6 +534,7 @@
             <select id="fishVoiceSel"></select>
             <div class="sub">导入后自动生成的整篇语音就用这个音色（温柔动听 / 嘉岚 / 央视配音），切换后整篇按新音色重新生成。</div>
           </div>
+          </details>
 
           <div class="set-label">提醒与显示</div>
 
@@ -510,14 +544,6 @@
               <div class="desc">切换到下一句时轻轻「叮」一声，换到新段落时连响两声，低着头也知道换段了。</div>
             </div>
             <button class="switch" id="swBeep" role="switch" aria-checked="true" aria-label="换句提示音"></button>
-          </div>
-
-          <div class="switchrow">
-            <div>
-              <div class="lab">按界面行轮播</div>
-              <div class="desc">按屏幕上实际换的行推进（不是按文本的句子）：一行写完换下一行；字号或窗口变了会按新排版重新分行。</div>
-            </div>
-            <button class="switch" id="swLineMode" role="switch" aria-checked="false" aria-label="按界面行轮播"></button>
           </div>
 
           <div class="field" style="margin-top:14px">
@@ -554,7 +580,7 @@
         </form>
       </section>
       <footer class="page-foot">
-        <img src="data:image/webp;base64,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" alt="" aria-hidden="true" />
+        <img id="footPig" alt="" aria-hidden="true" />
         <span>猪正义出品 · 代码开源在 <a href="https://github.com/zhuz25423-maker/chaoxie-lunbo" target="_blank" rel="noopener">GitHub</a></span>
         <div class="diag-line" id="diagLine"></div>
       </footer>
@@ -629,18 +655,52 @@
       </div>
     </div>
 
+    <!-- ============ 打赏 ============ -->
+    <div class="modal hidden" id="donateModal" role="dialog" aria-modal="true" aria-labelledby="donateTitle">
+      <div class="modal-card donate-card">
+        <button class="donate-close" id="btnDonateClose" type="button" aria-label="关闭">×</button>
+        <h3 id="donateTitle">请猪正义喝杯茶</h3>
+        <p class="donate-sub">笔耕免费使用，你的支持会让它越写越好</p>
+        <div class="donate-pig-wrap donate-pay"><img id="donatePig" src="https://cdn.jsdelivr.net/gh/zhuz25423-maker/chaoxie-lunbo@main/assets/donate-pig.jpg" alt="猪正义" /></div>
+        <div class="donate-tabs donate-pay">
+          <button type="button" class="donate-tab on" id="donateTabWechat" data-m="wechat">微信支付</button>
+          <button type="button" class="donate-tab" id="donateTabAlipay" data-m="alipay">支付宝</button>
+        </div>
+        <div class="donate-qr-wrap donate-pay">
+          <img id="donateQr" alt="收款码" />
+          <p id="donateQrEmpty" class="donate-qr-empty hidden">示例收款码：请填入自己的收款码</p>
+        </div>
+        <p class="donate-hint donate-pay" id="donateHint">打开微信扫一扫</p>
+        <div class="donate-msg donate-pay">
+          <input type="text" id="donateName" maxlength="20" autocomplete="name" placeholder="你的称呼（选填）" />
+          <input type="text" id="donateMsg" maxlength="100" placeholder="给猪正义留句话（选填，打赏后一起送出）" />
+        </div>
+        <div class="modal-actions donate-pay">
+          <button class="btn primary" id="btnDonated" type="button">我已打赏</button>
+        </div>
+        <div class="donate-thanks hidden" id="donateThanks">
+          <img id="donateThanksPig" src="https://cdn.jsdelivr.net/gh/zhuz25423-maker/chaoxie-lunbo@main/assets/donate-pig-bow.jpg" alt="猪正义鞠躬致谢" />
+          <p class="donate-thanks-big">谢谢支持！</p>
+          <p>笔耕会越写越好，祝你下笔有神。</p>
+          <p class="donate-thanks-status" id="donateThanksStatus"></p>
+        </div>
+      </div>
+    </div>
+
     <script>
       (function(){
         "use strict";
         var $ = function(id){ return document.getElementById(id); };
-        // 猪正义写字状态动图（书写中图标用），base64 内联，部署时计入页面体积
-        var PIG_WRITE_GIF = "data:image/gif;base64,R0lGODlhMAAwAPf/AAAAAAABAgAMFQECBAEGCgMLDAQTHQsTFQ8YHRgdHx0iJCciGi0tKjopGT45M0xIQlAzHV1DLGVUSm9SNG9qZ3xiRXyEiYBfOpBqQZqWkp52S66IXrCmm8Cxos69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pc69pQD/ACH/C05FVFNDQVBFMi4wAwEAAAAh+QQEEQAfACwAAAAAMAAwAAAI/wANCBxoAIFAgwgLKkw40CCBABAjEhBgQIBFARMJaDRwgCPBhh8NKjyoIIECBAIiAgAQYMDFlxo3dvQocmBHBAlrKmBwcqDFAg9bvixQAGNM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";
+        // 页脚猪头复用页眉同一张图，不贴第二份 base64
+        if ($("headPig") && $("footPig")) $("footPig").src = $("headPig").src;
+        // 猪正义写字状态动图（书写中图标用），走图床链接
+        var PIG_WRITE_GIF = "https://cdn.jsdelivr.net/gh/zhuz25423-maker/chaoxie-lunbo@main/assets/pig-write-small.gif";
 
         var DEFAULT_SETTINGS = {
           split: "sentence", maxChars: 40, timing: "perChar",
           secPerChar: 1, fixedSec: 30, gapSec: 2,
           voice: false, voiceRate: 1, repeat: 1, voiceURI: "", fishVoice: "", autoTts: false,
-          beep: true, fontScale: 1, lineMode: false,
+          beep: true, fontScale: 1, lineMode: false, // 行模式由切分方式决定（split === "visual" 时为行模式）
           adaptive: true, adaptiveSecPerChar: 1, adaptiveSamples: 0
         };
         var settings = Object.assign({}, DEFAULT_SETTINGS);
@@ -658,23 +718,19 @@
         var STORAGE_KEY = "chaoxie-lunbo-state-v1";
         var ADAPTIVE_KEY = "chaoxie-lunbo-adaptive-v1";
         var AUTO_TTS_MIGRATED_KEY = "chaoxie-lunbo-autotts-off-v1";
-        // 自适应采样：只记书写阶段（不含朗读）的实际用时。
-        // 暂停过的那句、上一句回到的句子不采样，免得把休息时间算成写字慢；
-        // 点了 +5 秒的那句保留采样——那是“时间不够”的信号，学习时速度会往上调。
+        // 自适应采样：只记书写实测；暂停/回到的句不采样，+5秒的保留。
         var writingStartedAt = 0;
         var sampleValid = false;
         var plus5Used = false;
         var suppressNextSample = false;
         var pendingParaPause = false; // 当前句是新段落第一句，书写前先多停 3 秒换行
-        // 整篇文档舞台：每句一个 span 节点，换句时只改当前句附近窗口的 class，
-        // 长文也不逐帧重排。手动滑动后 2 秒内不自动滚动，免得和用户打架。
+        // 舞台每句一个 span，只改当前句附近的 class；手动滑动后 2 秒内不自动滚。
         var docNodes = [];
         var docPrevIdx = -1;
         var lastManualScrollAt = 0;
         var programmaticScrollUntil = 0;
         var docScrollRetry = null;
-        // 每句只自动滚动一次：记住已滚过的句号和正在等 rAF 的句号，
-        // 同一句内重复触发（开始定位+playCurrent、朗读→书写、重读等）直接跳过
+        // 每句只自动滚一次（已滚过或已排队等 rAF 的直接跳过）。
         var docScrolledIdx = -1;
         var docScrollPendingIdx = -1;
         var docScrollRafId = 0;
@@ -683,15 +739,13 @@
         function isDigitCh(ch){
           return (ch >= "0" && ch <= "9") || (ch >= "０" && ch <= "９");
         }
-        // 数字内部的标点不是断句点：12.18 的小数点、1、2 的顿号、
-        // 1,000 的逗号、12:30 的冒号，前后都是数字时一律不切
+        // 数字内部标点不切句：12.18、1、2、1,000、12:30。
         function isNumericPunct(s, i){
           return ".．、，,：:".indexOf(s[i]) >= 0 &&
             i > 0 && i + 1 < s.length &&
             isDigitCh(s[i - 1]) && isDigitCh(s[i + 1]);
         }
-        // 硬切（找不到标点断点）正好落在 12.18 这类数字中间时，
-        // 把切点推到整个数字之后（含后面的右括号），不把日期/小数劈开
+        // 硬切落在数字中间时，把切点推到整个数字之后。
         function adjustHardCut(p, cut){
           if (cut <= 0 || cut >= p.length) return cut;
           function isTok(ch){ return isDigitCh(ch) || ".．、，,：:".indexOf(ch) >= 0; }
@@ -708,43 +762,34 @@
           while (end < p.length && "\"”’」』）)]】".indexOf(p[end]) >= 0) end++;
           return end;
         }
-        // 先按段落分（换行 / 空行分段，空行不单独成段），再在段内按句切分。
-        // 每句记下所属段号、段内句号、是不是段首 / 段尾；句子在全文中的
-        // 先后顺序和以前完全一致，所以旧进度存的句号照样能恢复。
+        // 先分段再切句，每句记段号/段内句号，旧进度照样恢复。
         function splitText(raw){
           var text = (raw || "").replace(/\r\n?/g, "\n");
           var paraPieces = [];   // [[段内小片, ...], ...]
-          if (settings.split === "line"){
-            text.split("\n").forEach(function(l){
-              l = l.trim(); if (l) paraPieces.push([l]);
-            });
-          } else {
-            var enders = settings.split === "clause" ? "。！？!?；;…，、：:" : "。！？!?；;…";
-            var closers = "\"”’」』）)]";
-            text.split("\n").forEach(function(para){
-              if (!para.trim()) return;
-              var pieces = [];
-              var start = 0;
-              for (var i = 0; i < para.length; i++){
-                if (enders.indexOf(para[i]) < 0 || isNumericPunct(para, i)) continue;
-                // 句首只有标点/空白时不单独成句，继续往后找真正的句末
-                if (!para.slice(start, i).trim()) continue;
-                var j = i;
-                while (j < para.length && enders.indexOf(para[j]) >= 0 &&
-                       !isNumericPunct(para, j)) j++;
-                while (j < para.length && closers.indexOf(para[j]) >= 0) j++;
-                var s = para.slice(start, j).trim();
-                if (s) pieces.push(s);
-                start = j;
-                i = j - 1;
-              }
-              var tail = para.slice(start).trim();
-              if (tail) pieces.push(tail);
-              if (pieces.length) paraPieces.push(pieces);
-            });
-          }
-          // 超长再切：优先在标点处断，但数字内部的标点（12.18、1、2）不作断点；
-          // 切开的小片仍属于原来那一段，段内句号顺延
+          var enders = settings.split === "clause" ? "。！？!?；;…，、：:" : "。！？!?；;…";
+          var closers = "\"”’」』）)]";
+          text.split("\n").forEach(function(para){
+            if (!para.trim()) return;
+            var pieces = [];
+            var start = 0;
+            for (var i = 0; i < para.length; i++){
+              if (enders.indexOf(para[i]) < 0 || isNumericPunct(para, i)) continue;
+              // 句首只有标点/空白时不单独成句，继续往后找真正的句末
+              if (!para.slice(start, i).trim()) continue;
+              var j = i;
+              while (j < para.length && enders.indexOf(para[j]) >= 0 &&
+                     !isNumericPunct(para, j)) j++;
+              while (j < para.length && closers.indexOf(para[j]) >= 0) j++;
+              var s = para.slice(start, j).trim();
+              if (s) pieces.push(s);
+              start = j;
+              i = j - 1;
+            }
+            var tail = para.slice(start).trim();
+            if (tail) pieces.push(tail);
+            if (pieces.length) paraPieces.push(pieces);
+          });
+          // 超长再切：优先标点断，数字内标点不作断点；小片仍属原段。
           var paraArrays = paraPieces.map(function(pieces){
             var arr = [];
             pieces.forEach(function(p){
@@ -807,9 +852,7 @@
         }
 
         /* ---------- 自适应书写速度 ---------- */
-        // 速度是人的习惯、不是文本的：单独存一份，换新文本 / 导入 / 清空
-        // 都不清它；同时也随进度一起存进 savedState.settings。
-        // 只有点「重新开始」或关掉自适应开关才重置学习结果。
+        // 速度是人的习惯：单独存，换文本/导入/清空都不清；只「重新开始」或关开关才重置。
         function clampSpeed(v){
           v = +v;
           if (!isFinite(v)) v = 1;
@@ -923,13 +966,8 @@
           writingStartedAt = 0;
           plus5Used = false;
         }
-        // 一句结束时学习一次：实测 = 实际书写用时 ÷ 字数，
-        // 新速度 = 旧 × 0.5 + 实测 × 0.5，单次最多调 ±0.3 秒/字，
-        // 总范围限制在 0.4–3 秒/字。只由「下一句」和倒计时走完触发。
-        // 之前的问题：倒计时自然走完时实测恒等于当前设定值（学不到东西），
-        // +5 秒又直接丢弃样本，所以速度只能越学越快、永远学不会放慢；
-        // 现在自动换句且没点过 +5 秒的样本直接跳过（不算学习次数），
-        // 点过 +5 秒的保留采样（实测会比设定值大，速度往上调）。
+        // 一句结束学习一次：新=旧×0.5+实测×0.5，单次±0.3，范围0.4–3。
+        // 自动换句且没点+5秒的样本跳过（实测恒等于设定值，学不到东西）；点过+5秒的保留。
         function collectSample(auto){
           if (!sampleValid || !writingStartedAt){ discardSampleAttempt(); return; }
           var s = sentences[idx];
@@ -941,8 +979,7 @@
           if (!(elapsedSec > 0)) return;
           if (auto && !usedPlus5 && elapsedSec >= totalMs / 1000 - 0.3) return;
           var measured = elapsedSec / s.chars;
-          // 写得再快也不可能 0.2 秒/字：这是快速跳句，不是真的写完了，
-          // 不计入学习，否则连点几下「下一句」就把速度拉到最快
+          // 低于0.2秒/字不采样：那是跳句，不是写完。
           if (measured < 0.2) return;
           var old = clampSpeed(settings.adaptiveSecPerChar);
           var target = old * 0.5 + measured * 0.5;
@@ -1016,21 +1053,28 @@
             var s = JSON.parse(raw);
             if (!s || typeof s.text !== "string" || !s.text.trim()) return null;
             if (!s.settings || typeof s.settings !== "object") s.settings = {};
-            // 旧默认书写速度是 2.0 秒/字，太慢；存的值正好是 2 时按旧默认值
-            // 处理，换成新默认 1.0 并写回。手动调过的其他值不动。
+            // 存的2.0是旧默认太慢，换成新默认1.0并写回；手动调过的其他值不动。
             var migrated = false;
             if (s.settings.secPerChar === 2){
               s.settings.secPerChar = 1;
               migrated = true;
             }
-            // 导入后自动生成语音改成默认关：以前存的“开”只迁移一次
-            // （用单独的标记记迁移做过没有，之后用户自己开关的不再动）。
+            // 导入后自动生成语音默认关：以前存的“开”只迁移一次。
             try {
               if (!localStorage.getItem(AUTO_TTS_MIGRATED_KEY)){
                 if (s.settings.autoTts === true){ s.settings.autoTts = false; migrated = true; }
                 localStorage.setItem(AUTO_TTS_MIGRATED_KEY, "1");
               }
             } catch(e3){}
+            // 切分只剩三档：旧“按行/段”并到按整句，旧开关并到“按界面行”。
+            if (s.settings.lineMode === true){
+              s.settings.split = "visual";
+              migrated = true;
+            } else if (s.settings.split === "line"){
+              s.settings.split = "sentence";
+              migrated = true;
+            }
+            s.settings.lineMode = s.settings.split === "visual";
             // 旧进度没有自适应字段时，从手动速度开始学习
             normalizeAdaptiveSettings(s.settings);
             if (migrated){
@@ -1085,7 +1129,6 @@
           $("swVoice").setAttribute("aria-checked", settings.voice ? "true" : "false");
           $("voiceOpts").classList.toggle("hidden", !settings.voice);
           $("swAutoTts").setAttribute("aria-checked", settings.autoTts ? "true" : "false");
-          $("swLineMode").setAttribute("aria-checked", settings.lineMode ? "true" : "false");
           $("swBeep").setAttribute("aria-checked", settings.beep ? "true" : "false");
           $("voiceSel").value = settings.voiceURI || "";
           loadFishVoices();
@@ -1096,8 +1139,7 @@
         function applySavedToEditor(s){
           settings = Object.assign({}, DEFAULT_SETTINGS, s.settings);
           normalizeAdaptiveSettings(settings);
-          // 自适应速度以单独存的那份为准（换过新文本后它更新），
-          // 没有单独存过时，把进度里带的那份补存一份
+          // 自适应速度以单独存的那份为准，没有时把进度里的补存一份。
           var store = loadAdaptiveStore();
           if (store) applyAdaptiveStore(store);
           else saveAdaptiveStore();
@@ -1125,8 +1167,7 @@
 
         /* ---------- 编辑视图刷新 ---------- */
         function refresh(){
-          // 行模式下播放中改设置会重排版面：先记下已抄字数，
-          // 句子重建后按当前排版重新分行、对齐位置；关掉行模式则还原按句。
+          // 行模式改设置会重排：先记已抄字数，重建后按排版重新分行对齐。
           var inPlay = (state === "playing" || state === "paused");
           var lineKeepChars = -1, restoreSentences = false;
           if (inPlay){
@@ -1207,18 +1248,15 @@
         }
 
         /* ---------- 在线整篇语音：导入后后台按句生成，内存缓存 ---------- */
-        // 接口单次最长 800 字；句子本身已被切分上限压在 90 字以内，
-        // 万一有超长句，再按 800 字分块生成后拼回这一句。
-        // 在线语音是 Fish Audio 真人声，三个音色在设置里选；
-        // 朗读音色下拉框只管本机语音朗读（在线失败回退时用）。
-        // 这样别人部署时不会用到作者的后端和额度。
+        // 接口单次最长800字；句已压在90字内，超长句再分块拼回。
+        // 在线语音是 Fish 真人声；朗读音色下拉框只管本机语音回退。
+        // 部署配置：填上你自己的 Worker 地址；留空也能用（语音回退本机语音，反馈提示未配置）
         var TTS_BASE = "";       // 例如 "https://chaoxie-tts.<你的子域名>.workers.dev"
         var FEEDBACK_BASE = "";  // 例如 "https://chaoxie-feedback.<你的子域名>.workers.dev"
         var TTS_ENDPOINT = TTS_BASE ? TTS_BASE + "/tts" : "";
         var TTS_VOICES_URL = TTS_BASE ? TTS_BASE + "/voices" : "";
         var FEEDBACK_ENDPOINT = FEEDBACK_BASE ? FEEDBACK_BASE + "/feedback" : "";
-        // Fish 音色列表：先用内置的三条兜底，再从 /voices 拉最新的；
-        // 接口拉不到就用兜底列表，选单照常用。
+        // Fish 音色先用内置三条兜底，再从 /voices 拉最新；拉不到用兜底。
         var FISH_VOICES_FALLBACK = [
           {id: "faccba1a8ac54016bcfc02761285e67f", label: "温柔动听", desc: "女声（默认）· 温柔动听，抑扬顿挫"},
           {id: "fbe02f8306fc4d3d915e9871722a39d5", label: "嘉岚", desc: "女声2 · 轻柔讲故事"},
@@ -1241,8 +1279,7 @@
             });
             sel.value = cur;
             if (!sel.value) sel.value = list[0].id;
-            // 存的音色 id 已不在新列表里（服务端换了音色）：
-            // 同步成实际选中的，免得下次请求还带着失效 id
+            // 存的音色 id 已失效时同步成实际选中的。
             if (settings.fishVoice && sel.value !== settings.fishVoice){
               settings.fishVoice = sel.value;
             }
@@ -1301,10 +1338,7 @@
             return;
           }
           if (mode === "failed" || voiceFailure){
-            // 不点名某个浏览器：公开工具的使用者未必装了 Chrome，
-            // 只要是系统浏览器（Chrome、Edge、Firefox 等）都行，
-            // 真正要避开的是微信、抖音等 App 里点开的内置网页；
-            // 实在播不出，还可以回编辑区下载整篇语音再听
+            // 不点名浏览器：系统浏览器都行，避开 App 内置网页；播不出就下载整篇语音再听。
             el.textContent = "⚠️ 播不出声音：请用系统浏览器打开本页（Chrome、Edge、Firefox 等都行，不要用微信、抖音里点开），并确认媒体音量已打开；也可以回编辑区点「下载整篇语音（mp3）」再听";
             el.classList.add("warn");
             return;
@@ -1322,12 +1356,13 @@
             btn.setAttribute("aria-pressed", settings.voice ? "true" : "false");
             btn.setAttribute("aria-label", settings.voice ? "关闭语音播报" : "打开语音播报");
           }
+          var fs = $("voiceFoldState");
+          if (fs) fs.textContent = settings.voice ? "已开" : "已关";
           var rr = $("btnReread");
           if (rr) rr.classList.toggle("hidden", !settings.voice);
           setVoiceStatus();
         }
-        // 语音开关的唯一入口：设置页开关、开始前确认、舞台喇叭都同步到这里，
-        // 并写回已保存进度（开始轮播 / 舞台切换时还会 persist 到本地存储）
+        // 语音开关唯一入口：设置开关、开始前确认、舞台喇叭都同步到这里并写回进度。
         function setVoiceSetting(on){
           settings.voice = !!on;
           $("swVoice").setAttribute("aria-checked", settings.voice ? "true" : "false");
@@ -1370,9 +1405,7 @@
           } catch(e){ silentAudioUrl = ""; }
           return silentAudioUrl;
         }
-        // 提示音改走 <audio> 元素：之前用 Web Audio 振荡器发声，安卓上每次
-        // 发声都会让系统把朗读音频压低几秒（音频焦点 ducking），读的前几秒
-        // 声音变小。提示音和朗读都走媒体音频流，就不再互相压音量。
+        // 提示音改走 <audio>：之前 Web Audio 振荡器在安卓上会压低朗读音量。
         var beepUrls = {};
         function getBeepAudioUrl(freq){
           if (beepUrls[freq]) return beepUrls[freq];
@@ -1429,10 +1462,8 @@
             }
           } catch(e){}
         }
-        // 必须在点击回调里同步调用：iOS Safari 和抖音/微信内置浏览器只认
-        // 用户手势里发起的播放，定时器里再 play() 会被直接拒绝。
-        // 这里把出声通道都在手势里解锁：在线音频元素、提示音元素、
-        // 本机 speechSynthesis。紧接着 startAt 里真正的朗读也在同一手势内发起。
+        // 必须在点击回调里同步解锁：iOS/内置浏览器只认手势里发起的播放。
+        // 这里解锁在线音频、提示音、本机语音三条通道。
         function unlockAudioForPlayback(startIndex){
           primeBeepAudio();
           try {
@@ -1469,9 +1500,7 @@
           audioUnlocked = true;
           document.body.setAttribute("data-audio-unlocked", "true");
         }
-        // 所有开始入口（开始轮播 / 点预览句 / 继续进度 / 再抄一遍）都走这里：
-        // 语音开着就在点击手势里解锁后直接开始；关着先弹一次确认，
-        // 选「打开语音并开始」会把开关打开并随进度保存到本地存储。
+        // 所有开始入口：语音开着直接开始，关着先弹确认；选「打开语音」会保存开关。
         function requestStart(n, resume){
           if (!sentences.length) return;
           if (settings.voice){
@@ -1683,8 +1712,8 @@
           }
         }
         function fetchTtsChunk(text, controller){
-          if (!TTS_ENDPOINT) return Promise.reject(new Error("no tts endpoint"));
           if (!window.fetch) return Promise.reject(new Error("no fetch"));
+          if (!TTS_ENDPOINT) return Promise.reject(new Error("no tts endpoint"));
           return fetch(TTS_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1738,8 +1767,7 @@
             ttsFailStreak = 0;
           }).catch(function(err){
             if (runId !== ttsRunId) return;
-            // 429 只是接口限流（整篇 93 句后台批量生成会撞上限），不是断网：
-            // 3 秒后重新排队，不计入连续失败，不触发整篇停掉的保护
+            // 429 只是限流：3 秒后重新排队，不计连续失败，不触发停掉保护。
             if (err && err.status === 429){
               entry.status = "pending";
               setTimeout(function(){
@@ -1753,8 +1781,7 @@
             }
             entry.status = "failed";
             ttsFailStreak++;
-            // 连续失败或已断网：判定整篇不可用，停掉队列，
-            // 还没生成的句直接标记回退本机语音，不再逐句重试拖时间
+            // 连续失败或断网：停掉队列，未生成的句直接标记回退本机语音。
             if (ttsFailStreak >= 3 || navigator.onLine === false){
               ttsUnavailable = true;
               clearTtsQueue();
@@ -1873,9 +1900,7 @@
             if (left-- <= 0){ readingMode = null; done(); return; }
             var chars = sentences[idx].chars;
             var expectedMs = Math.max(600, chars / (4 * settings.voiceRate) * 1000);
-            // speak 后极短时间内就 onend，判定为没真正出声
-            // （内置浏览器常见：不报错、立刻结束）。阈值按句长缩放，
-            // 真朗读一遍远超这个时长，不会误判短句。
+            // speak 后极短时间就 onend，判定为没出声（内置浏览器常见）；阈值按句长缩放。
             var quickMs = Math.min(600, Math.max(200, expectedMs * 0.25));
             var startedAt = Date.now();
             var settled = false;
@@ -1920,8 +1945,7 @@
               if (!settled){ settled = true; fail(); }
               return;
             }
-            // 朗读卡住不结束时也别把舞台晾在「朗读中」：超时按出声失败提示
-            // 最长等 15 秒；句本身预计读更久时放宽到预计时长+3 秒，避免误判慢速长句
+            // 朗读卡住也别晾着：最长等 15 秒，句预计更久时放宽到预计+3 秒。
             armWatchdog(Math.min(expectedMs * 2.5 + 5000, Math.max(15000, expectedMs + 3000)));
           }
           once();
@@ -1974,8 +1998,7 @@
         function speakSentence(done){
           var token = ++readToken;
           if (!settings.voice){ setVoiceStatus(); done(); return; }
-          // 新一句重新尝试出声：先清掉上一句的失败提示，显示朗读中；
-          // 这句再失败会重新把提示亮出来
+          // 新一句重尝试出声：先清上一句失败提示，显示朗读中。
           voiceFailure = false;
           setVoiceStatus("reading");
           var finished = false;
@@ -1986,9 +2009,8 @@
           }
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           if (ttsAudio) try { ttsAudio.pause(); } catch(e){}
-          // 当前句在线音频还没生成好：先等它（最多 8 秒），不要立刻回退本机语音——
-          // 安卓平板常没有中文语音，本机回退会直接失败报“不让出声”，
-          // 其实在线音频再等一两秒就好了；等不到或生成失败再回退。
+          // 当前句在线音频没生成好：先等它（最多 8 秒），不要立刻回退本机语音。
+          // 安卓平板常没中文语音，回退会直接失败；等不到或生成失败再回退。
           if (settings.autoTts){
             ensureTtsGeneration({ priorityFrom: idx });
           }
@@ -2004,8 +2026,7 @@
                 speakLocal(finishOnce, token, settings.repeat);
                 return;
               }
-              // 等下一次生成状态变化再看这句好了没；1.5 秒兜底再查一次，
-              // 免得没状态变化时一直干等。暂停/换句会让 token 失效，等待自动停。
+              // 等下一次状态变化再看，1.5 秒兜底再查一次；暂停/换句会让等待自动停。
               var settled = false;
               function retry(){
                 if (settled || token !== readToken) return;
@@ -2064,13 +2085,10 @@
         }
 
         /* ---------- 整篇文档舞台 ---------- */
-        // 按原文段落建 DOM：段与段之间空行（段落 margin），段首空两格
-        // （text-indent:2em）。每句一个 span，文本用 textContent 写入。
+        // 按原文段落建 DOM：段间空行，段首空两格；每句一个 span。
         /* ---------- 按界面行轮播 ---------- */
-        // 按屏幕上实际换的行推进：先按句子把全文排出来（舞台的真实排版），
-        // 再量每一句在屏幕上占了几行、每行从哪断开。短句通常只有一行，
-        // 直接整句当一行；多行的句才逐字量断点。量不到（舞台藏着）时
-        // 退回按句，不报错。
+        // 按屏幕实际换的行推进：先按句排版，再量每句占几行、从哪断开。
+        // 短句整句当一行，多行的句逐字量断点；量不到退回按句。
         function measureLineUnits(logical){
           var lines = [];
           var cr = document.createRange();
@@ -2214,8 +2232,7 @@
           if (d === 0) node.setAttribute("aria-current", "true");
           else node.removeAttribute("aria-current");
         }
-        // 只更新旧、新当前句附近窗口内的节点；大跨度跳转（点预览句）才全量刷。
-        // 距离没变的节点直接跳过，长文换句也只动十几个 class。
+        // 只更新旧、新当前句附近窗口内的节点；距离没变的直接跳过。
         function applyDocHighlight(){
           if (!docNodes.length) return;
           var lo, hi;
@@ -2228,14 +2245,9 @@
           for (var i = lo; i <= hi; i++) setDocDist(i);
           docPrevIdx = idx;
         }
-        // 把当前句滚到文档容器中间附近，每句只滚一次：已滚过或已排队等
-        // rAF 的同一句重复触发直接跳过（开始时定位后 playCurrent 又调一次、
-        // 朗读→书写切换、重读本句等都不再重复滚）。量位置和滚动都放进
-        // requestAnimationFrame，等本帧布局稳定后再量、再平滑滚动。
-        // 用户刚手动滑过 2 秒内不自动滚，到点后若还是这一句再补滚这一次；
-        // force（开始 / 点预览句 / 上下句按钮）不受这个限制。
-        // instant 用于开始时直接定位（仍等 rAF 量准位置，只是不做平滑动画），
-        // 避免长距离平滑滚动。
+        // 把当前句滚到容器中间，每句只滚一次（rAF 里量位置、平滑滚动）。
+        // 手动滑过 2 秒内不自动滚，到点后若还是这句再补滚；force（开始/点句/上下句）不受限。
+        // instant 用于开始时直接定位（等 rAF 量准，只是不做平滑动画）。
         function scrollCurrentToCenter(force, instant){
           if (state !== "playing" && state !== "paused") return;
           var sc = $("docScroll"), node = docNodes[idx];
@@ -2286,8 +2298,7 @@
             catch(e){ sc.scrollTop = target; }
           });
         }
-        // 手动滑动检测：触摸拖动 / 滚轮直接记时间；scroll 事件里排除
-        // 程序自动滚动（含换句高亮引起的布局滚动），其余算手动。
+        // 手动滑动检测：触摸/滚轮记时间；scroll 里排除程序自动滚动。
         (function bindDocManualScroll(){
           var sc = $("docScroll");
           if (!sc) return;
@@ -2323,8 +2334,7 @@
               ? "↩ 新段落，另起一行 · 本段只有这一" + uw + "，下一" + uw + "换段"
             : isNewPara ? "↩ 新段落，另起一行"
             : isLastButNotFinal ? "本段最后一" + uw + "，下一" + uw + "换段" : "";
-          // 当前句红色高亮、上下文按距离虚化，并滚到容器中间；
-          // 先给程序滚动留个窗口，换句高亮引起的布局滚动别误判成手动滑动
+          // 当前句高亮、上下文虚化并滚到中间；先给程序滚动留窗口，别误判成手动。
           programmaticScrollUntil = Math.max(programmaticScrollUntil, Date.now() + 500);
           applyDocHighlight();
           scrollCurrentToCenter(!!forceScroll, false);
@@ -2383,8 +2393,7 @@
           tick();
         }
 
-        // 换到新段落第一句：书写倒计时开始前先多停 3 秒，让用户另起一行。
-        // 这 3 秒不算书写时间，自适应速度采样从 startWriting 才开始记。
+        // 新段落第一句：倒计时前先多停 3 秒换行，这 3 秒不算书写时间。
         function startParaPause(){
           if (state !== "playing") return;
           pendingParaPause = false;
@@ -2403,8 +2412,7 @@
         }
 
         function playCurrent(forceScroll){
-          // 新一句的书写还没开始；suppressNextSample 留给这一句，
-          // 在 startWriting 时消费（上一句回到的句子不采样）
+          // 新一句书写还没开始；suppressNextSample 留给这一句，在 startWriting 时消费。
           discardSampleAttempt();
           pendingParaPause = isNewParaSentence(sentences[idx]);
           renderStage(forceScroll);
@@ -2471,8 +2479,7 @@
           }
           scrollCurrentToCenter(true, true);
           requestWake();
-          // 开始轮播时确保整篇语音在生成（之前失败的句再试一次），
-          // 当前句还没生成好就先用本机语音读，不等它
+          // 开始轮播确保整篇语音在生成；当前句没生成好先用本机语音读，不等它。
           if (settings.autoTts){
             ensureTtsGeneration({ retryFailed: true, priorityFrom: idx });
           }
@@ -2547,20 +2554,17 @@
         }
 
         function next(auto){
-          // 只有主动点「下一句」（含键盘 →）或倒计时自然走完才采样；
-          // 朗读阶段点下一句时 sampleValid 还没打开，不会误采
+          // 只有「下一句」/倒计时走完才采样；朗读阶段点下一句时 sampleValid 还没开，不会误采。
           collectSample(auto);
           suppressNextSample = false;
           stopSpeaking();
           if (idx >= sentences.length - 1){ finish(); return; }
           idx++;
-          // 手动点「下一句」、键盘 →、倒计时自动换句、暂停状态下换句，
-          // 只要切到了下一句就响（新段落连响两声）；上一句不响
+          // 手动/键盘/倒计时/暂停中换句，只要切到下一句就响（新段落连响两声）。
           beep(isNewParaSentence(sentences[idx]));
           if (state === "paused"){
             pendingParaPause = isNewParaSentence(sentences[idx]);
-            // 暂停中换句：书写起点清零，恢复时按新句重新计时、重新采样，
-            // 不拿上一句的旧起点算这句的用时
+            // 暂停中换句：书写起点清零，恢复时按新句重新计时、重新采样。
             writingStartedAt = 0;
             renderStage(true); setPhase("writing");
             totalMs = remainingMs = writeSeconds(sentences[idx]) * 1000;
@@ -2601,8 +2605,7 @@
             state = "paused";
             if (phase === "writing" || phase === "paraPause"){
               remainingMs = Math.max(0, deadline - Date.now());
-              // 暂停过的这句不采样（休息时间不算写字慢）；
-              // writingStartedAt 保留，用来区分「还没开始写」
+              // 暂停过的这句不采样；writingStartedAt 保留，用来区分「还没开始写」。
               if (phase === "writing") sampleValid = false;
             }
             if (phase === "reading" && readingMode === "online" && ttsAudio){
@@ -2670,11 +2673,8 @@
           document.body.classList.remove("playing");
           $("checkMid").classList.add("hidden");
           refresh();
-          // 同一会话里退出回编辑页也要立刻给继续入口，不能只靠刷新页面时
-          // restoreOnLoad 显示横幅——否则再点「开始轮播」就从第 1 句重来，
-          // 刚存的进度没有入口。refresh() 不动横幅，所以放在它之后亮出来；
-          // 还没抄过（停在第 1 句、已抄 0 字）就不显示，核对中退出同理，
-          // 点「继续核对」回到核对页，打勾状态不丢。
+          // 退出回编辑页也要立刻给继续入口（不能只靠刷新时横幅），所以放 refresh() 之后亮出来。
+          // 没抄过（第 1 句、0 字）不显示；核对中退出点「继续核对」回核对页，打勾不丢。
           if (exitedPhase && savedState && savedState.phase === exitedPhase &&
               savedState.text === $("input").value &&
               (savedState.idx > 0 || savedState.copiedChars > 0)){
@@ -2869,7 +2869,10 @@
             refresh();
           });
         }
-        segBind("segSplit", "split");
+        segBind("segSplit", "split", function(){
+          // 按界面行就是行模式：切分方式和行模式是同一个选择，行模式由切分方式决定
+          settings.lineMode = settings.split === "visual";
+        });
         segBind("segRepeat", "repeat");
         segBind("segTiming", "timing", function(){
           $("fieldPerChar").classList.toggle("hidden", settings.timing !== "perChar");
@@ -2890,9 +2893,8 @@
         rangeBind("secPerChar", "secPerChar", "secPerCharVal",
           function(v){ return v.toFixed(1) + " 秒/字"; },
           function(){
-            // 还没开始学习时，滑杆就是自适应起点，跟着同步；
-            // 已经学过之后拖滑杆只改手动速度（关掉自适应后生效），
-            // 不重置已学习的速度——只有重新开始 / 关开关才重置
+            // 没学过时滑杆就是自适应起点，跟着同步；学过后拖滑杆只改手动速度。
+            // 不重置已学习的速度——只有重新开始/关开关才重置。
             if (settings.adaptive &&
                 !(+settings.adaptiveSamples > 0)){
               settings.adaptiveSecPerChar = clampSpeed(settings.secPerChar);
@@ -2900,8 +2902,7 @@
             saveAdaptiveStore();
             updateAdaptiveUI();
           });
-        // 直接填速度：填好立即生效，同时作为自适应速度的当前值；
-        // 自适应开着时会继续在这个值上微调。
+        // 直接填速度：填好立即生效，同时作自适应当前值；开着自适应会继续微调。
         $("secPerCharInput").addEventListener("change", function(){
           var v = clampSpeed(parseFloat($("secPerCharInput").value));
           if (!isFinite(v)) v = clampSpeed(settings.secPerChar);
@@ -2944,23 +2945,17 @@
             // 打开：立即开始生成，之前失败的句再试一次
             ensureTtsGeneration({ retryFailed: true });
           } else if (!ttsDownloadPreparing){
-            // 关掉：停掉后台生成，轮播回到本机语音逐句朗读
-            // （已生成的音频留着，下载整篇时还能用）
+            // 关掉：停掉后台生成，轮播回本机语音；已生成的音频留着，下载时还能用。
             stopTtsGeneration();
           }
         });
         switchBind("swBeep", "beep");
         switchBind("swAdaptive", "adaptive", function(){
-          // 关掉：恢复手动滑杆速度、停止采样，并重置学习结果；
-          // 重新打开：从手动速度开始重新学习
+          // 关掉：恢复手动速度、停止采样并重置学习；重新打开从手动速度重新学习。
           settings.adaptiveSecPerChar = clampSpeed(settings.secPerChar);
           settings.adaptiveSamples = 0;
           saveAdaptiveStore();
           updateAdaptiveUI();
-        });
-        switchBind("swLineMode", "lineMode", function(){
-          // 切换由 refresh() 接手：句子重建后按当前排版重新分行，
-          // 位置按已抄字数对齐；编辑页切了开关，下次开始时再生效。
         });
         $("voiceSel").addEventListener("change", function(){
           settings.voiceURI = $("voiceSel").value;
@@ -2969,8 +2964,7 @@
         $("fishVoiceSel").addEventListener("change", function(){
           settings.fishVoice = $("fishVoiceSel").value;
           onSettingChanged("fishVoice");
-          // 音色换了：旧音频作废，从当前句优先按新音色重新生成；
-          // 正在播的这句播完旧音色，下一句起用新音色
+          // 音色换了：旧音频作废，从当前句按新音色重生成；正在播的播完旧音色，下一句起用新音色。
           syncTtsWithSentences();
           if (sentences.length && settings.autoTts){
             ensureTtsGeneration({ retryFailed: true, priorityFrom: idx });
@@ -3072,9 +3066,8 @@
             }
           });
         }
-        // iOS 没有安装事件：符合条件的直接给文字提示；
-        // 安卓提示只在安卓非独立模式下显示（iPhone、桌面、已安装都不显示，
-        // 之前是无条件显示，iPhone 上也会看到“安卓手机”）
+        // iOS 没有安装事件：符合条件直接给文字提示。
+        // 安卓提示只在安卓非独立模式下显示（之前无条件显示，iPhone 上也会看到）。
         (function(){
           var ua = navigator.userAgent || "";
           // iPadOS 默认用桌面版 UA：平台是 MacIntel 但带触摸点的是 iPad
@@ -3124,8 +3117,7 @@
           if (!savedState) return;
           var s = savedState;
           applySavedToEditor(s);
-          // 横幅等真正开始（startAt / enterCheck）时再隐藏：
-          // 语音确认弹窗被取消时，继续入口还留着
+          // 横幅等真正开始时再隐藏：语音确认被取消时，继续入口还留着。
           if (s.phase === "done" || s.phase === "check") enterCheck();
           // 按已抄字数定位（不要直接用存的句号：行模式下存的是行号）
           else requestStart(indexOfChar(s.copiedChars || 0), true);
@@ -3274,6 +3266,19 @@
         });
 
         /* ---------- 意见反馈 ---------- */
+        function postFeedback(name, message){
+          if (!FEEDBACK_ENDPOINT) return Promise.reject(new Error("no feedback endpoint"));
+          return fetch(FEEDBACK_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: name,
+              message: message,
+              ua: navigator.userAgent,
+              at: new Date().toISOString()
+            })
+          });
+        }
         $("fbMessage").addEventListener("input", function(){
           $("fbCount").textContent = $("fbMessage").value.length;
         });
@@ -3294,21 +3299,7 @@
           btn.textContent = "提交中…";
           status.textContent = "";
           status.className = "fb-status";
-          if (!FEEDBACK_ENDPOINT){
-            status.textContent = "反馈未配置：部署时请在页面顶部填好 FEEDBACK_BASE";
-            status.className = "fb-status err";
-            return;
-          }
-          fetch(FEEDBACK_ENDPOINT, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              name: name,
-              message: message,
-              ua: navigator.userAgent,
-              at: new Date().toISOString()
-            })
-          }).then(function(res){
+          postFeedback(name, message).then(function(res){
             if (!res.ok) throw new Error("bad status " + res.status);
             status.textContent = "已收到，谢谢";
             status.className = "fb-status ok";
@@ -3324,8 +3315,62 @@
           });
         });
 
-        // 打开页面先恢复自适应速度（刷新不丢、换新文本也不清），
-        // 再刷新编辑区；有进度时下面的恢复逻辑会再叠加进度里的设置
+        /* ---------- 打赏 ---------- */
+        var DONATE_QR = {
+          wechat: "",
+          alipay: ""
+        };
+        var donateMethod = "wechat";
+        function setDonateMethod(m){
+          donateMethod = m;
+          $("donateTabWechat").classList.toggle("on", m === "wechat");
+          $("donateTabAlipay").classList.toggle("on", m === "alipay");
+          var src = DONATE_QR[m] || "";
+          $("donateQr").classList.toggle("hidden", !src);
+          $("donateQrEmpty").classList.toggle("hidden", !!src);
+          if (src) $("donateQr").src = src;
+          $("donateHint").textContent = m === "wechat" ? "打开微信扫一扫" : "打开支付宝扫一扫";
+        }
+        function openDonate(){
+          document.querySelectorAll(".donate-pay").forEach(function(el){ el.classList.remove("hidden"); });
+          $("donateThanks").classList.add("hidden");
+          $("donateThanksStatus").textContent = "";
+          setDonateMethod(donateMethod);
+          $("donateModal").classList.remove("hidden");
+        }
+        function closeDonate(){
+          $("donateModal").classList.add("hidden");
+        }
+        $("btnDonate").addEventListener("click", openDonate);
+        $("btnDonateClose").addEventListener("click", closeDonate);
+        $("donateModal").addEventListener("click", function(e){
+          if (e.target === $("donateModal")) closeDonate();
+        });
+        $("donateTabWechat").addEventListener("click", function(){ setDonateMethod("wechat"); });
+        $("donateTabAlipay").addEventListener("click", function(){ setDonateMethod("alipay"); });
+        $("donatePig").addEventListener("error", function(){
+          // 油画猪加载失败（比如 GitHub 在国内打不开）就回退到头像猪
+          if ($("headPig")) $("donatePig").src = $("headPig").src;
+        });
+        $("donateThanksPig").addEventListener("error", function(){
+          if ($("headPig")) $("donateThanksPig").src = $("headPig").src;
+        });
+        $("btnDonated").addEventListener("click", function(){
+          var name = $("donateName").value.trim();
+          var msg = $("donateMsg").value.trim();
+          document.querySelectorAll(".donate-pay").forEach(function(el){ el.classList.add("hidden"); });
+          $("donateThanks").classList.remove("hidden");
+          if (msg){
+            postFeedback(name, "【打赏留言】" + msg).then(function(res){
+              if (!res.ok) throw new Error("bad status " + res.status);
+              $("donateThanksStatus").textContent = "留言已送出，猪正义会看到";
+            }).catch(function(){
+              $("donateThanksStatus").textContent = "留言没发出去，可以去反馈区再留一次";
+            });
+          }
+        });
+
+        // 打开页面先恢复自适应速度（刷新不丢、换文本也不清），再刷新编辑区。
         applyAdaptiveStore(loadAdaptiveStore());
         normalizeAdaptiveSettings(settings);
         syncControls();
