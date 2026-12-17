@@ -1,8 +1,8 @@
-# 抄写轮播助手
+# 笔耕
 
-把长文按句切分、像幻灯片一样轮播，方便一字一句手抄。整篇按原文排版显示，当前句红色加粗、上下文渐隐，自动滚动居中；朗读、段落提醒、自适应速度、进度保存、核对模式、PWA 安装都带。
+抄写轮播助手：把长文按句切分、像幻灯片一样轮播，方便一字一句手抄。整篇按原文排版显示，当前句红色加粗、上下文渐隐，自动滚动居中；朗读、段落提醒、自适应速度、进度保存、核对模式、PWA 安装都带。
 
-在线体验（作者部署）：https://chaoxie-lunbo.zhuz25423.workers.dev
+在线体验（作者部署）：https://bigeng168.top
 
 ## 功能
 
@@ -35,6 +35,17 @@ var FEEDBACK_BASE = "";  // 例如 "https://chaoxie-feedback.<你的子域名>.w
 ```
 
 填上你自己的 Worker 地址。留空也可以：语音自动回退到本机语音，反馈按钮会提示未配置。
+
+## 打赏
+
+如果笔耕帮到了你，可以请作者喝杯茶：
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/qr-wechat.jpg" width="200"><br>微信</td>
+    <td align="center"><img src="assets/qr-alipay.jpg" width="200"><br>支付宝</td>
+  </tr>
+</table>
 
 ## 参与贡献
 
